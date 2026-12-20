@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mohammed Alazmi | Machine learning and high performance computing</title>
+<meta name="description" content="Selected work by Mohammed Alazmi, an Edinburgh MSc graduate working on GPU computing, parallel simulation and machine learning. Explore measured performance and source code.">
+<meta name="theme-color" content="#f8f9fc">
+<link rel="canonical" href="https://malazmii.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://malazmii.github.io/">
+<meta property="og:title" content="Mohammed Alazmi | Machine learning and high performance computing">
+<meta property="og:description" content="Explore my GPU simulation and neural network inference benchmarks, technical projects and CV.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%2313264a'/%3E%3Cpath fill='none' stroke='%2389e8df' stroke-width='4' d='M4 28L13 12L20 25L27 12L36 28'/%3E%3C/svg%3E">
+<style>
+:root{--paper:#f8f9fc;--ink:#122748;--body:#40536d;--muted:#566883;--rule:#cbd5e1;--blue:#1748be;--deep:#102544;--mint:#84ead3;--coral:#ffa389;--max:1180px;--pad:clamp(1.2rem,6vw,6.6rem)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;background:var(--paper);color:var(--ink);font-size:1rem;line-height:1.6;-webkit-font-smoothing:antialiased}
+body,button,input{font-variant-numeric:tabular-nums}
+h1,h2,h3,h4,p,figure,dl,dd{margin:0}
+h1,h2,h3,h4{font-weight:650;line-height:1.12;letter-spacing:-.045em;text-wrap:balance}
+h1{font-size:clamp(3.25rem,6.8vw,6.35rem);letter-spacing:-.072em;line-height:.99}
+h2{font-size:clamp(2rem,3.6vw,3.2rem)}
+h3{font-size:clamp(1.22rem,1.9vw,1.65rem)}
+h4{font-size:1.15rem}
+p{max-width:66ch;text-wrap:pretty}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.25em}
+button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:0;padding:0}
+a:hover,button:hover{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #e05f33;outline-offset:5px}
+svg{display:block}
+.ico{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none}
+.wrap{width:min(calc(100% - var(--pad) * 2),var(--max));margin:auto}
+.skip{position:absolute;top:-8em;left:10px;padding:.6em 1em;z-index:3;background:white}
+.skip:focus{top:1rem}
+[hidden]{display:none!important}
+.head,.links,.nav,.row,.brand,.social,.cv,.ext,.control,.switch,.leg{display:flex;align-items:center}
+.head,.row{justify-content:space-between;gap:1.5rem}
+.head{padding:1.4rem 0;min-height:90px}
+.brand{gap:.75rem;font-weight:670;text-decoration:none;letter-spacing:-.035em;font-size:1.08rem;white-space:nowrap}
+.brand svg{width:39px;height:32px}
+.nav,.links{gap:clamp(1.2rem,2.55vw,2.25rem);font-weight:540}
+.nav a,.cv,.social a,.ext{text-decoration:none}
+.nav,.cv{font-size:.93rem}
+.nav a:hover,.social a:hover,.ext:hover{text-decoration:underline}
+.cv{display:inline-flex;gap:.62rem;background:var(--ink);color:white;padding:.73rem 1.06rem;border-radius:.52rem;white-space:nowrap;font-weight:620}
+.cv:hover{background:var(--blue);color:white}
+.intro{display:grid;grid-template-columns:47% 53%;align-items:center;padding:clamp(3.3rem,6.7vw,6.1rem) 0 clamp(4rem,7.2vw,6.7rem)}
+.intro .title{color:var(--blue);font-size:clamp(1.18rem,1.8vw,1.55rem);font-weight:590;line-height:1.35;max-width:31ch;letter-spacing:-.03em;margin-top:1.65rem}
+.bio{color:var(--body);margin-top:1.2rem;max-width:44ch;font-size:clamp(1rem,1.2vw,1.1rem)}
+.social{gap:1.4rem;flex-wrap:wrap;margin-top:1.7rem}
+.social a,.ext{display:inline-flex;align-items:center;gap:.38em;font-weight:600}
+.social a{padding:.35rem 0}
+.social a:first-child{color:var(--blue)}
+.model{margin-left:1rem;min-width:0}
+#field{width:100%;display:block;aspect-ratio:620/420;height:auto}
+.model figcaption{display:flex;align-items:center;gap:1rem;margin:.3rem 1.2rem 0 1.4rem;font-size:.82rem;color:var(--muted)}
+.model strong{color:var(--ink);font-weight:620}
+.model input{accent-color:var(--blue);padding:0;margin:0;cursor:ew-resize;min-width:70px;flex:1;height:36px}
+.model output{font-variant-numeric:tabular-nums;min-width:4.75em;text-align:right}
+.model .control{flex:1;gap:.7rem}
+.waveInfo{font-size:.83rem;color:var(--muted);margin:.25rem 1.2rem 0 1.4rem}
+summary{cursor:pointer;width:fit-content;padding:.32rem 0}
+details p{margin:.5rem 0}
+.block{padding-block:clamp(3.8rem,6.8vw,6.5rem)}
+.bench{background:var(--deep);color:white}
+.bench a,.bench summary{color:var(--mint)}
+.bench a:hover,.bench button:hover,.bench summary:hover{color:white}
+.bench h2{max-width:23ch}
+.bench .sub{font-size:1.05rem;color:#c7d6ed;margin:.95rem 0 0}
+.switch{gap:.08rem;background:#213a5d;box-shadow:0 0 0 1px #405675 inset;padding:.28rem;border-radius:.68rem;align-self:flex-start}
+.switch button{color:#dae6f4;font-size:.92rem;font-weight:570;white-space:nowrap;border-radius:.48rem;min-height:40px;padding:.38rem 1.1rem}
+.switch button[aria-pressed=true]{background:white;color:var(--ink)}
+.study{display:grid;grid-template-columns:1.1fr 1.65fr;gap:clamp(2.7rem,5vw,5rem);align-items:center;margin-top:3.45rem}
+.study h3{font-size:clamp(1.56rem,2.5vw,2.3rem);line-height:1.18;max-width:21ch}
+.study p{color:#d7e2ee;margin:.95rem 0}
+.study p.note{font-size:.9rem;color:#bfd1e6;margin-bottom:1.25rem}
+.study .ext{font-size:.95rem}
+.study figure{min-width:0}
+.chartHead{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.7rem;font-size:.9rem}
+.chartHead span{color:#c0d0e4;font-size:.84rem}
+.chartHead strong{font-weight:570}
+#ratio-chart{width:100%;display:block;overflow:visible;margin:.8rem 0 .1rem}
+#ratio-chart text{font-family:inherit;font-size:13px;fill:#bfd1e6;font-variant-numeric:tabular-nums}
+#ratio-chart .guide{stroke:#405a7a;stroke-width:1;stroke-dasharray:3 4}
+#ratio-chart .base{stroke:#98b0cb;stroke-width:1}
+#ratio-chart .tick-active{fill:#fff;font-weight:680}
+#ratio-chart .chart-line{fill:none;stroke:var(--mint);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+#ratio-chart circle{fill:var(--deep);stroke:var(--mint);stroke-width:2.6}
+#ratio-chart .active-dot{fill:var(--coral);stroke:var(--coral)}
+#ratio-chart .touch{fill:transparent;cursor:pointer}
+.stats{display:flex;align-items:baseline;justify-content:space-between;gap:.55rem;margin:.6rem 0 .5rem;color:#e0eaf5;font-size:.88rem;flex-wrap:wrap}
+.stats output{font-weight:660}
+.stats strong{color:var(--mint);font-weight:600}
+.range{display:flex;align-items:center;gap:1rem}
+.range input{accent-color:var(--coral);width:100%;min-width:0;margin:0;cursor:pointer;height:38px}
+.range label{white-space:nowrap;font-size:.93rem}
+.study details{font-size:.88rem}
+.study details summary{min-height:38px}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+caption{text-align:left;color:#ccdff0;padding-bottom:.65rem}
+th,td{text-align:right;padding:.35rem 0;border-bottom:1px solid #445a75;font-weight:450}
+th{text-align:left}
+thead th{font-weight:640;text-align:right}
+thead th:first-child{text-align:left}
+.variants{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.2rem 0 2rem}
+.variants button{font-size:.9rem;color:#d6e4ef;border-bottom:2px solid transparent;padding:.42rem .1rem}
+.variants button[aria-pressed=true]{color:var(--mint);border-color:var(--mint);font-weight:630}
+.bars{padding:0 0 1.55rem}
+.bar{display:grid;grid-template-columns:3.7rem 1fr 3.6rem;align-items:center;gap:.65rem;font-size:.92rem;min-height:46px}
+.barTrack{height:18px;background:#2f4868;border-radius:0 .26rem .26rem 0;overflow:hidden}
+.barTrack i{width:var(--w);display:block;background:var(--mint);height:100%;border-radius:inherit}
+.bar:nth-child(2) i{background:var(--coral)}
+.bar output{text-align:right;font-weight:650}
+.workIntro{color:var(--body);max-width:52ch;margin-top:.9rem}
+.worklist{margin-top:2.35rem;border-top:1px solid var(--rule)}
+.entry{display:grid;grid-template-columns:4rem 1fr 1.4fr auto;gap:clamp(1rem,2.65vw,2.4rem);align-items:center;padding:1.75rem 0;border-bottom:1px solid var(--rule)}
+.entry .art{width:100%;aspect-ratio:1;max-width:62px;color:var(--blue)}
+.entry h3{font-size:clamp(1.17rem,1.63vw,1.43rem);letter-spacing:-.031em}
+.entry .lang{font-size:.89rem;margin-top:.43rem;color:var(--muted)}
+.entry .brief{color:var(--body);font-size:.99rem}
+.entry .ext{justify-self:end;color:var(--blue);white-space:nowrap;font-size:.94rem;min-width:6.8rem;justify-content:flex-end;padding:.4rem 0}
+.edu{background:#e9eff8}
+.edu .wrap{display:grid;grid-template-columns:.85fr 1.5fr;gap:clamp(1.6rem,5.2vw,5rem)}
+.edu p{color:var(--body);margin-top:.6rem}
+.edu blockquote{margin:0}
+.school{display:grid;grid-template-columns:1fr auto;column-gap:.6rem;align-items:baseline}
+.school+.school{border-top:1px solid #b2c4d8;padding-top:1.9rem;margin-top:1.9rem}
+.school p{grid-column:1/-1}
+.school .degree{font-weight:600;color:var(--ink);font-size:1.05rem}
+.school time{color:var(--body)}
+footer{background:white;padding:3.5rem 0}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap}
+footer h2{font-size:clamp(1.7rem,3vw,2.35rem);margin-bottom:.75rem}
+footer .email{color:var(--blue);font-size:clamp(1.06rem,2vw,1.38rem);font-weight:560;letter-spacing:-.018em}
+footer .social{margin:0}
+footer .social a:first-child{color:inherit}
+footer .social .cv{padding:.73rem 1.06rem}
+footer .social .cv:hover{text-decoration:none}
+@media(max-width:970px){
+ .intro{grid-template-columns:49% 51%}
+ .model{margin:0}
+ .model figcaption{display:block;margin:0 0 0 1.2rem}
+ .model .control{max-width:100%}
+ .waveInfo{margin:0 0 0 1.2rem}
+ .study{grid-template-columns:1fr 1.25fr;gap:2.1rem}
+ .entry{grid-template-columns:3.6rem 1fr auto;gap:.28rem 1.4rem}
+ .entry .art{grid-row:1/3}
+ .entry .brief{grid-column:2}
+ .entry .ext{grid-column:3;grid-row:1/3}
+ .edu .wrap{grid-template-columns:1fr 2fr}
+}
+@media(max-width:870px){
+ .head{min-height:72px;gap:1rem;flex-wrap:wrap}
+ .links{display:contents}
+ .nav{order:3;width:100%;justify-content:space-between;gap:.5rem}
+ }
+@media(max-width:800px){
+ .intro{grid-template-columns:1fr;padding:2.1rem 0 3.2rem;gap:1.7rem}
+ h1{font-size:clamp(3.5rem,11vw,5rem)}
+ h1 span{display:inline}
+ .intro .title{margin-top:1.1rem;font-size:1.32rem;max-width:35ch}
+ .bio{max-width:53ch}
+ .social{margin-top:1rem}
+ .model{max-width:540px;width:100%;justify-self:center}
+ .model figcaption{display:flex;flex-wrap:wrap;gap:.12rem 1.1rem;margin:.3rem 0}
+ .model .control{flex:1 1 156px}
+ .waveInfo{margin:0}
+ .row{align-items:flex-start;flex-direction:column}
+ .study{grid-template-columns:1fr;gap:2.1rem;margin-top:2.2rem}
+ .study h3,.bench h2{max-width:none}
+ .edu .wrap{grid-template-columns:1fr}
+}
+@media(min-width:801px){h1 span{display:block}}
+@media(max-width:530px){
+ .head{padding:1.1rem 0;gap:1.1rem .3rem}
+ .brand{font-size:.98rem;gap:.38rem}
+ .brand svg{width:29px;height:27px}
+ .cv{font-size:.86rem;padding:.59rem .74rem;gap:.4rem}
+ .nav{font-size:.87rem}
+ .intro{padding-top:1.75rem;gap:1.05rem}
+ h1{font-size:clamp(2.95rem,12.8vw,4.3rem)}
+ .bio{margin-top:.95rem}
+ .intro .title{font-size:1.19rem}
+ .social{gap:1.15rem;font-size:.95rem}
+ .model figcaption{display:block}
+ .chartHead{gap:.3rem}
+ .entry{grid-template-columns:2.75rem minmax(0,1fr);gap:.66rem 1rem;padding:1.55rem 0;align-items:start}
+ .entry .art{grid-row:1}
+ .entry .brief,.entry .ext{grid-column:1/-1;grid-row:auto;justify-self:start;justify-content:flex-start}
+ .entry .ext{padding:.1rem 0}
+ .switch{width:100%}
+ .switch button{flex:1;padding:.4rem .55rem;font-size:.87rem}
+ .stats{font-size:.8rem}
+ .bar{grid-template-columns:3.3rem minmax(0,1fr) 2.9rem;font-size:.84rem}
+ .variants{gap:.6rem}
+ .variants button{font-size:.83rem}
+ table{font-size:.77rem}
+ .school h3{font-size:1.32rem}
+ .school .degree{font-size:1rem}
+ .school{column-gap:.9rem}
+ footer .social{flex-wrap:wrap}
+}
+@media(max-width:370px){
+ .brand svg{display:none}
+ .social,.nav{font-size:.83rem;gap:.7rem}
+ .switch button{padding:.4rem .25rem}
+ h1{font-size:12vw}
+}
+@media print{
+ @page{margin:12mm}
+ body,.bench,.edu,footer{background:#fff!important;color:#122748!important}
+ .wrap{width:100%}.head,.model,.social,.switch,.range,.variants,.bars,#ratio-chart,.stats,.chartHead,.skip,.cv,.ext svg{display:none!important}
+ .intro,.block,.study,footer{display:block;padding:1rem 0}
+ .intro h1{font-size:32pt}.intro h1 span{display:inline}
+ .study{margin:0}.study p,.study p.note,.study a,.bench .sub,.bench summary{color:#122748}
+ .study[hidden]{display:block!important}
+ .entry,.school,.study{break-inside:avoid}
+ .entry{padding:1rem 0}
+ h2{font-size:22pt}h3,.study h3{font-size:16pt}
+ .edu .wrap{display:block}.edu h2{margin-bottom:1.2rem}
+}
+</style>
+</head>
+<body id="top">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+ <defs>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
+ </defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="head wrap">
+ <a class="brand" href="#top" aria-label="Mohammed Alazmi, home">
+  <svg viewBox="0 0 44 34" fill="none" aria-hidden="true">
+   <path d="M2 23 13 4l9 16 9-16 11 19" stroke="#184bad" stroke-width="3.4"/>
+   <path d="m2 31 11-19 9 16 9-16 11 19" stroke="#088888" stroke-width="3.4"/>
+  </svg>
+  Mohammed Alazmi
+ </a>
+ <div class="links">
+  <nav class="nav" aria-label="Main">
+   <a href="#results">Results</a>
+   <a href="#projects">Projects</a>
+   <a href="#education">Education</a>
+   <a href="#contact">Contact</a>
+  </nav>
+  <a class="cv" href="Mohammed_Alazmi_CV.pdf" download><svg class="ico" aria-hidden="true"><use href="#download"/></svg>Download CV</a>
+ </div>
+</header>
+<main id="main">
+<section class="intro wrap" aria-labelledby="name">
+ <div>
+  <h1 id="name">Mohammed <span>Alazmi</span></h1>
+  <p class="title">Machine learning and high performance computing</p>
+  <p class="bio">I train neural networks and write GPU code for scientific simulations. My MSc at the University of Edinburgh focused on how parallel programs use memory and move data.</p>
+  <div class="social">
+   <a href="mailto:alazmi.ma@outlook.com"><svg class="ico" aria-hidden="true"><use href="#mail"/></svg>Email me</a>
+   <a href="https://github.com/MAlazmii">GitHub <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+   <a href="https://www.linkedin.com/in/mohammed-alazmi-uol/">LinkedIn <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+  </div>
+ </div>
+ <figure class="model" aria-labelledby="wave-title">
+  <canvas id="field" width="1240" height="840" role="img" aria-label="Illustration of a vibrating square membrane with fixed edges. The time slider changes the height of the waves."></canvas>
+  <figcaption>
+   <label id="wave-title" for="time"><strong>Wave equation</strong> / Move through time</label>
+   <div class="control">
+    <input id="time" type="range" min="0" max="1000" step="1" value="0">
+    <output id="instant" for="time">t = 0.000</output>
+   </div>
+  </figcaption>
+  <details class="waveInfo"><summary>How the illustration works</summary>
+   <p>Four standing waves vibrate on a square membrane with fixed edges. Height and colour show displacement at the selected time. This illustration uses a direct mathematical solution in the browser. The 3D GPU benchmark below used a separate numerical solver.</p>
+  </details>
+ </figure>
+</section>
+<section id="results" class="block bench" aria-labelledby="results-heading">
+ <div class="wrap">
+  <div class="row">
+   <div><h2 id="results-heading">Inside the benchmarks</h2><p class="sub">Explore the measurements behind two of my projects.</p></div>
+   <div class="switch" role="group" aria-label="Choose a benchmark" hidden>
+    <button type="button" aria-controls="fluid" aria-pressed="true">GPU solver</button>
+    <button type="button" aria-controls="inference" aria-pressed="false">AI inference</button>
+   </div>
+  </div>
+  <article id="fluid" class="study">
+   <div>
+    <h3>Why did the runtime gap shrink?</h3>
+    <p>For my MSc dissertation, I ported a 2D fluid solver to HIP on an AMD Instinct MI210. OpenMP took 2.01 times as long as HIP on the smallest grid. On the largest, the ratio fell to 1.03.</p>
+    <p class="note">Both timers included data transfers. Only the OpenMP timer included device allocation, which can have a larger effect on short runs.</p>
+    <a class="ext" href="https://github.com/MAlazmii/cfd-gpu-dissertation/blob/main/data/mi210-timings.csv">Inspect all 70 timings <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+   </div>
+   <figure>
+    <div class="chartHead"><strong>OpenMP time ÷ HIP time</strong><span>1.0× means equal time</span></div>
+    <svg id="ratio-chart" role="img" aria-label="OpenMP to HIP time ratio decreases from 2.01 to 1.03 as grid side increases from 1,152 to 18,432. The data table follows." xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="stats" id="timing" aria-live="polite"></div>
+    <div class="range" hidden><label for="size">Grid side</label><input id="size" type="range" min="0" max="6" value="0" step="1"></div>
+    <details><summary>View timing data</summary>
+     <table id="times">
+      <caption>Mean microseconds per iteration. Each square grid ran five times per implementation, with 5,000 iterations per run.</caption>
+      <thead><tr><th scope="col">Grid side</th><th scope="col">OpenMP</th><th scope="col">HIP</th><th scope="col">Ratio</th></tr></thead>
+      <tbody>
+<tr data-step="1152" data-omp="184.04712" data-hip="91.43444"><th scope="row">1,152</th><td>184.0</td><td>91.4</td><td>2.01×</td></tr>
+<tr data-step="2304" data-omp="287.9664" data-hip="194.24128"><th scope="row">2,304</th><td>288.0</td><td>194.2</td><td>1.48×</td></tr>
+<tr data-step="4608" data-omp="700.7908" data-hip="603.8716"><th scope="row">4,608</th><td>700.8</td><td>603.9</td><td>1.16×</td></tr>
+<tr data-step="6912" data-omp="1389.0728" data-hip="1282.902"><th scope="row">6,912</th><td>1389.1</td><td>1282.9</td><td>1.08×</td></tr>
+<tr data-step="9216" data-omp="2364.312" data-hip="2241.8"><th scope="row">9,216</th><td>2364.3</td><td>2241.8</td><td>1.05×</td></tr>
+<tr data-step="11520" data-omp="3607.824" data-hip="3461.584"><th scope="row">11,520</th><td>3607.8</td><td>3461.6</td><td>1.04×</td></tr>
+<tr data-step="18432" data-omp="9085.184" data-hip="8816.84"><th scope="row">18,432</th><td>9085.2</td><td>8816.8</td><td>1.03×</td></tr>
+      </tbody>
+     </table>
+    </details>
+   </figure>
+  </article>
+  <article id="inference" class="study">
+   <div>
+    <h3>What did half precision save?</h3>
+    <p>I trained a small PyTorch network to recognise handwritten digits. It classified 353 of 360 test images correctly. Half precision cut the size of the weights in half and kept every predicted class the same.</p>
+    <p class="note">On this CPU, FP32 processed more images per second at every batch size. I timed 150 runs per setting on one Arm CPU thread, including any required type conversions.</p>
+    <a class="ext" href="https://github.com/MAlazmii/inference-benchmark">Explore the benchmark <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+   </div>
+   <figure>
+    <div class="chartHead"><strong>Images per second</strong><span>CPU inference, full round trip</span></div>
+    <div class="variants" role="group" aria-label="Choose a batch size" hidden>
+     <button type="button" aria-pressed="false">Batch 1</button>
+     <button type="button" aria-pressed="false">Batch 8</button>
+     <button type="button" aria-pressed="false">Batch 32</button>
+     <button type="button" aria-pressed="true">Batch 128</button>
+    </div>
+    <div class="bars" hidden>
+     <div class="bar"><span>FP32</span><div class="barTrack"><i></i></div><output></output></div>
+     <div class="bar"><span>FP16</span><div class="barTrack"><i></i></div><output></output></div>
+    </div>
+    <div class="stats" id="latency" aria-live="polite"></div>
+    <details><summary>View inference data</summary>
+     <table id="speeds">
+      <caption>Throughput in images per second and median batch latency in milliseconds. The model uses the scikit-learn Digits dataset.</caption>
+      <thead><tr><th scope="col">Batch</th><th scope="col">FP32 img/s</th><th scope="col">FP16 img/s</th><th scope="col">FP32 ms</th><th scope="col">FP16 ms</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">1</th><td>17,676</td><td>5,568</td><td>0.056</td><td>0.141</td></tr>
+      <tr><th scope="row">8</th><td>20,883</td><td>7,612</td><td>0.291</td><td>0.877</td></tr>
+      <tr><th scope="row">32</th><td>31,584</td><td>9,551</td><td>0.795</td><td>3.287</td></tr>
+      <tr><th scope="row">128</th><td>38,768</td><td>9,010</td><td>3.144</td><td>13.304</td></tr>
+      </tbody>
+     </table>
+    </details>
+   </figure>
+  </article>
+ </div>
+</section>
+<section id="projects" class="wrap block" aria-labelledby="projects-heading">
+ <h2 id="projects-heading">Selected projects</h2>
+ <div class="worklist">
+  <article class="entry">
+   <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><g fill="none" stroke="#155db0" stroke-width="1.5"><path d="M6 37Q19 50 31 23T58 25M6 30Q19 43 31 16T58 18M6 44Q19 57 31 30T58 32M6 51Q19 64 31 37T58 39"/><path d="M12 32V53M21 28V49M30 18V39M39 7V28M48 7V28M57 16V37" stroke="#087871"/></g></svg>
+   <div><h3>GPU fluid simulation</h3><p class="lang">C++, HIP, OpenMP</p></div>
+   <p class="brief">I compared two implementations of the same fluid stencil and used rocprof to trace memory traffic on the AMD MI210.</p>
+   <a class="ext" aria-label="Study for GPU fluid simulation" href="https://github.com/MAlazmii/cfd-gpu-dissertation">Study<svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+  </article>
+  <article class="entry">
+   <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><g fill="#204fb0"><rect x="19.2" y="9" width="5.6" height="5.6" rx=".8"/><rect x="39" y="9" width="5.6" height="5.6" rx=".8"/><rect x="12.6" y="15.6" width="5.6" height="5.6" rx=".8"/><rect x="25.8" y="15.6" width="5.6" height="5.6" rx=".8"/><rect x="32.4" y="15.6" width="5.6" height="5.6" rx=".8"/><rect x="45.6" y="15.6" width="5.6" height="5.6" rx=".8"/><rect x="6" y="22.2" width="5.6" height="5.6" rx=".8"/><rect x="52.2" y="22.2" width="5.6" height="5.6" rx=".8"/><rect x="6" y="28.8" width="5.6" height="5.6" rx=".8"/><rect x="12.6" y="28.8" width="5.6" height="5.6" rx=".8"/><rect x="45.6" y="28.8" width="5.6" height="5.6" rx=".8"/><rect x="52.2" y="28.8" width="5.6" height="5.6" rx=".8"/><rect x="12.6" y="35.4" width="5.6" height="5.6" rx=".8"/><rect x="45.6" y="35.4" width="5.6" height="5.6" rx=".8"/><rect x="12.6" y="42" width="5.6" height="5.6" rx=".8"/><rect x="45.6" y="42" width="5.6" height="5.6" rx=".8"/><rect x="12.6" y="48.6" width="5.6" height="5.6" rx=".8"/><rect x="19.2" y="48.6" width="5.6" height="5.6" rx=".8"/><rect x="25.8" y="48.6" width="5.6" height="5.6" rx=".8"/><rect x="32.4" y="48.6" width="5.6" height="5.6" rx=".8"/><rect x="39" y="48.6" width="5.6" height="5.6" rx=".8"/><rect x="45.6" y="48.6" width="5.6" height="5.6" rx=".8"/></g><path fill="#0b837e" d="M20 20h24v28H20z"/></svg>
+   <div><h3>Clothing classification</h3><p class="lang">TensorFlow, Keras</p></div>
+   <p class="brief">I trained a convolutional neural network on Fashion-MNIST. The original notebook recorded 90.84% accuracy on 10,000 test images across ten categories.</p>
+   <a class="ext" aria-label="Notebook for Clothing classification" href="https://github.com/MAlazmii/ImageClassificationWithCNN_">Notebook<svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+  </article>
+  <article class="entry">
+   <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><g fill="none" stroke-width="1.65" stroke="#204fb0"><path d="m4 20 28-14 28 14v24L32 58 4 44Zm0 0 28 14 28-14M32 34v24"/><path stroke="#13867d" d="m4 32 28 14 28-14M18 13l28 14v24M46 13 18 27v24"/></g></svg>
+   <div><h3>Eight-GPU wave solver</h3><p class="lang">CUDA, MPI</p></div>
+   <p class="brief">I added a CUDA kernel to a 3D wave solver. On a 512³ grid, eight NVIDIA H100 GPUs processed 2.57 billion grid-point updates per second. I checked separate runs against CPU results.</p>
+   <a class="ext" aria-label="Report for Eight-GPU wave solver" href="https://github.com/MAlazmii/MAlazmii/blob/main/h100-wave-solver.md">Report<svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+  </article>
+  <article class="entry">
+   <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><circle cx="16.0" cy="22.0" fill="#1748be" r="1.93"/><circle cx="18.5" cy="19.3" fill="#1748be" r="1.93"/><circle cx="10.8" cy="22.5" fill="#1748be" r="1.93"/><circle cx="21.1" cy="25.9" fill="#1748be" r="1.93"/><circle cx="14.7" cy="14.7" fill="#1748be" r="1.93"/><circle cx="11.6" cy="29.0" fill="#1748be" r="1.93"/><circle cx="24.8" cy="19.6" fill="#1748be" r="1.93"/><circle cx="7.3" cy="17.5" fill="#1748be" r="1.93"/><circle cx="19.6" cy="31.8" fill="#1748be" r="1.93"/><circle cx="20.2" cy="11.7" fill="#1748be" r="1.93"/><circle cx="5.4" cy="27.0" fill="#1748be" r="1.93"/><circle cx="44.0" cy="21.0" fill="#00877e" r="1.93"/><circle cx="46.5" cy="18.3" fill="#00877e" r="1.93"/><circle cx="38.8" cy="21.5" fill="#00877e" r="1.93"/><circle cx="49.1" cy="24.9" fill="#00877e" r="1.93"/><circle cx="42.7" cy="13.7" fill="#00877e" r="1.93"/><circle cx="39.6" cy="28.0" fill="#00877e" r="1.93"/><circle cx="52.8" cy="18.6" fill="#00877e" r="1.93"/><circle cx="35.3" cy="16.5" fill="#00877e" r="1.93"/><circle cx="47.6" cy="30.8" fill="#00877e" r="1.93"/><circle cx="48.2" cy="10.7" fill="#00877e" r="1.93"/><circle cx="33.4" cy="26.0" fill="#00877e" r="1.93"/><circle cx="32.0" cy="44.0" fill="#ac4b3e" r="1.93"/><circle cx="34.5" cy="41.3" fill="#ac4b3e" r="1.93"/><circle cx="26.8" cy="44.5" fill="#ac4b3e" r="1.93"/><circle cx="37.1" cy="47.9" fill="#ac4b3e" r="1.93"/><circle cx="30.7" cy="36.7" fill="#ac4b3e" r="1.93"/><circle cx="27.6" cy="51.0" fill="#ac4b3e" r="1.93"/><circle cx="40.8" cy="41.6" fill="#ac4b3e" r="1.93"/><circle cx="23.3" cy="39.5" fill="#ac4b3e" r="1.93"/><circle cx="35.6" cy="53.8" fill="#ac4b3e" r="1.93"/><circle cx="36.2" cy="33.7" fill="#ac4b3e" r="1.93"/><circle cx="21.4" cy="49.0" fill="#ac4b3e" r="1.93"/></svg>
+   <div><h3>Clustering on synthetic data</h3><p class="lang">NumPy, scikit-learn</p></div>
+   <p class="brief">I tested three k-means variants across 225 fits. In 150 comparisons with identical starting centres, my implementations matched the scikit-learn partitions.</p>
+   <a class="ext" aria-label="Results for Clustering on synthetic data" href="https://github.com/MAlazmii/clustering-study">Results<svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+  </article>
+  <article class="entry">
+   <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><g fill="none" stroke="#1748be" stroke-width="1.6"><path d="M4 11h56M4 11l4 13 4-13M20 11l4 13 4-13M36 11l4 13 4-13M52 11l4 13 4-13M8 24l8 14 8-14M40 24l8 14 8-14M16 38l16 14 16-14"/></g><g fill="#00877e"><circle cx="8" cy="24" r="3.1"/><circle cx="24" cy="24" r="3.1"/><circle cx="40" cy="24" r="3.1"/><circle cx="56" cy="24" r="3.1"/><circle cx="16" cy="38" r="3.1"/><circle cx="48" cy="38" r="3.1"/><circle cx="32" cy="52" r="3.1"/></g></svg>
+   <div><h3>Cost of GPU data transfers</h3><p class="lang">CUDA, C++</p></div>
+   <p class="brief">Summing 1,048,577 values on an NVIDIA A100 took a median of 0.025 ms with the data already on the device. Including transfers raised the median to 0.846 ms.</p>
+   <a class="ext" aria-label="Timings for Cost of GPU data transfers" href="https://github.com/MAlazmii/gpu-reduction">Timings<svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+  </article>
+  <article class="entry">
+   <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><circle cx="8" cy="8" r="1.3" fill="#2051b6"/><circle cx="16" cy="8" r="1.7" fill="#2051b6"/><circle cx="24" cy="8" r="2.0" fill="#2051b6"/><circle cx="32" cy="8" r="2.1" fill="#2051b6"/><circle cx="40" cy="8" r="2.0" fill="#2051b6"/><circle cx="48" cy="8" r="1.7" fill="#2051b6"/><circle cx="56" cy="8" r="1.3" fill="#2051b6"/><circle cx="8" cy="16" r="1.7" fill="#2051b6"/><circle cx="16" cy="16" r="2.2" fill="#2051b6"/><circle cx="24" cy="16" r="2.6" fill="#00877e"/><circle cx="32" cy="16" r="2.7" fill="#00877e"/><circle cx="40" cy="16" r="2.6" fill="#00877e"/><circle cx="48" cy="16" r="2.2" fill="#2051b6"/><circle cx="56" cy="16" r="1.7" fill="#2051b6"/><circle cx="8" cy="24" r="2.0" fill="#2051b6"/><circle cx="16" cy="24" r="2.6" fill="#00877e"/><circle cx="24" cy="24" r="3.1" fill="#00877e"/><circle cx="32" cy="24" r="3.4" fill="#00877e"/><circle cx="40" cy="24" r="3.1" fill="#00877e"/><circle cx="48" cy="24" r="2.6" fill="#00877e"/><circle cx="56" cy="24" r="2.0" fill="#2051b6"/><circle cx="8" cy="32" r="2.1" fill="#2051b6"/><circle cx="16" cy="32" r="2.7" fill="#00877e"/><circle cx="24" cy="32" r="3.4" fill="#00877e"/><circle cx="32" cy="32" r="4.0" fill="#00877e"/><circle cx="40" cy="32" r="3.4" fill="#00877e"/><circle cx="48" cy="32" r="2.7" fill="#00877e"/><circle cx="56" cy="32" r="2.1" fill="#2051b6"/><circle cx="8" cy="40" r="2.0" fill="#2051b6"/><circle cx="16" cy="40" r="2.6" fill="#00877e"/><circle cx="24" cy="40" r="3.1" fill="#00877e"/><circle cx="32" cy="40" r="3.4" fill="#00877e"/><circle cx="40" cy="40" r="3.1" fill="#00877e"/><circle cx="48" cy="40" r="2.6" fill="#00877e"/><circle cx="56" cy="40" r="2.0" fill="#2051b6"/><circle cx="8" cy="48" r="1.7" fill="#2051b6"/><circle cx="16" cy="48" r="2.2" fill="#2051b6"/><circle cx="24" cy="48" r="2.6" fill="#00877e"/><circle cx="32" cy="48" r="2.7" fill="#00877e"/><circle cx="40" cy="48" r="2.6" fill="#00877e"/><circle cx="48" cy="48" r="2.2" fill="#2051b6"/><circle cx="56" cy="48" r="1.7" fill="#2051b6"/><circle cx="8" cy="56" r="1.3" fill="#2051b6"/><circle cx="16" cy="56" r="1.7" fill="#2051b6"/><circle cx="24" cy="56" r="2.0" fill="#2051b6"/><circle cx="32" cy="56" r="2.1" fill="#2051b6"/><circle cx="40" cy="56" r="2.0" fill="#2051b6"/><circle cx="48" cy="56" r="1.7" fill="#2051b6"/><circle cx="56" cy="56" r="1.3" fill="#2051b6"/></svg>
+   <div><h3>Parallel heat diffusion</h3><p class="lang">C, MPI</p></div>
+   <p class="brief">I built serial and distributed heat solvers and checked full temperature fields, including cases with uneven row counts. All seven tests passed with both Open MPI and MPICH.</p>
+   <a class="ext" aria-label="Code for Parallel heat diffusion" href="https://github.com/MAlazmii/heat-mpi">Code<svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+  </article>
+ </div>
+</section>
+<section class="block edu" id="education" aria-labelledby="education-heading">
+ <div class="wrap">
+  <h2 id="education-heading">Education</h2>
+  <div>
+   <article class="school">
+    <h3>University of Edinburgh</h3><time datetime="2026-10">2026</time>
+    <p class="degree">MSc High Performance Computing</p>
+    <p>At EPCC in the School of Informatics, I studied parallel programming, machine learning and software development. For my dissertation, I evaluated OpenMP and HIP for GPU acceleration of a 2D fluid dynamics stencil.</p>
+   </article>
+   <article class="school">
+    <h3>University of Liverpool</h3><time datetime="2024-07">2024</time>
+    <p class="degree">BSc (Hons) Computer Science</p>
+    <p>I studied data mining, computer vision and algorithms. My final project compared five regression models for weekly retail sales using cross-validation and mean absolute error.</p>
+   </article>
+  </div>
+ </div>
+</section>
+</main>
+<footer id="contact">
+ <div class="wrap foot">
+  <div><h2>Get in touch</h2><a class="email" href="mailto:alazmi.ma@outlook.com">alazmi.ma@outlook.com</a></div>
+  <div class="social">
+   <a href="https://github.com/MAlazmii">GitHub <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+   <a href="https://www.linkedin.com/in/mohammed-alazmi-uol/">LinkedIn <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+   <a class="cv" href="Mohammed_Alazmi_CV.pdf" download><svg class="ico" aria-hidden="true"><use href="#download"/></svg>Download CV</a>
+  </div>
+ </div>
+</footer>
+<noscript><style>.model,#ratio-chart,.stats{display:none}.intro{display:block}.intro h1 span{display:inline}.study{margin-bottom:3rem}.study details{margin-top:1rem}</style></noscript>
+<script>
+'use strict';
+const $=selector=>document.querySelector(selector);
+const all=selector=>Array.from(document.querySelectorAll(selector));
+const fmt=n=>n.toLocaleString('en-US');
+const chart=$('#ratio-chart'), slider=$('#size');
+const pairs=all('#times tbody tr').map(row=>{
+ const {step,omp,hip}=row.dataset;
+ return {side:+step,omp:+omp,hip:+hip,ratio:omp/hip};
+});
+function drawRatio(){
+ const W=Math.max(268, Math.round(chart.getBoundingClientRect().width)||560);
+ const H=W<460?211:242, left=38, right=W-25, base=H-31;
+ const x=d=>left+(right-left)*(d.side-1152)/(18432-1152);
+ const y=d=>base-(base-15)*(d-1)/1.1;
+ const selected=+slider.value, item=pairs[selected];
+ const labels=W<470?[0,4,6]:[0,2,4,5,6];
+ const path=pairs.map((d,i)=>(i?'L':'M')+x(d)+','+y(d.ratio)).join(' ');
+ let svg='<defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#84ead3" stop-opacity=".24"/><stop offset="1" stop-color="#84ead3" stop-opacity=".015"/></linearGradient></defs>';
+ for(let r of [1,1.25,1.5,1.75,2]){
+  svg+='<path class="'+(r===1?'base':'guide')+'" d="M'+left+' '+y(r)+'H'+right+'"/><text x="'+(left-9)+'" y="'+(y(r)+4)+'" text-anchor="end">'+(r.toFixed(2).replace(/0$/,''))+'</text>';
+ }
+ svg+='<path d="'+path+'V'+base+'H'+left+'Z" fill="url(#wash)"/><path d="'+path+'" class="chart-line"/>';
+ for(const i of labels){
+  svg+='<text x="'+x(pairs[i])+'" y="'+(H-7)+'" text-anchor="middle" class="'+(selected===i?'tick-active':'')+'">'+fmt(pairs[i].side)+'</text>';
+ }
+ svg+='<path d="M'+x(item)+' '+y(item.ratio)+'V'+base+'" stroke="#ffa389" stroke-dasharray="4 4"/>';
+ pairs.forEach((d,i)=>{
+  let a=i===0?left-16:(x(pairs[i-1])+x(d))/2, b=i===pairs.length-1?right+19:(x(pairs[i+1])+x(d))/2;
+  svg+='<circle cx="'+x(d)+'" cy="'+y(d.ratio)+'" r="'+(selected===i?6:4)+'" class="'+(selected===i?'active-dot':'')+'"/><rect data-i="'+i+'" class="touch" x="'+a+'" width="'+(b-a)+'" y="1" height="'+(H-1)+'"/>';
+ });
+ chart.setAttribute('viewBox','0 0 '+W+' '+H);
+ chart.innerHTML=svg;
+ slider.setAttribute('aria-valuetext',fmt(item.side)+' by '+fmt(item.side)+' grid points, ratio '+item.ratio.toFixed(2));
+ $('#timing').innerHTML='<output>'+fmt(item.side)+'² grid</output><span>OpenMP '+item.omp.toFixed(1)+' µs</span><span>HIP '+item.hip.toFixed(1)+' µs</span><strong>'+item.ratio.toFixed(2)+'×</strong>';
+}
+slider.addEventListener('input',drawRatio);
+chart.addEventListener('click',e=>{
+ const p=chart.getBoundingClientRect();
+ const x=(e.clientX-p.left-38)/(p.width-63);
+ const near=pairs.map(d=>Math.abs((d.side-1152)/17280-x));
+ slider.value=near.indexOf(Math.min(...near));drawRatio();
+});
+const batches=all('.variants button'), measures=all('#speeds tbody tr').map(r=>Array.from(r.cells,c=>c.textContent));
+function showBatch(n){
+ batches.forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)));
+ const [size,fp32,fp16,m32,m16]=measures[n];
+ all('.bar').forEach((bar,i)=>{
+  const throughput=i?fp16:fp32;
+  bar.querySelector('i').style.setProperty('--w',Number(throughput.replaceAll(',',''))/400+'%');
+  bar.querySelector('output').textContent=throughput;
+ });
+ $('#latency').innerHTML='<span>Batch '+size+' median latency</span><span>FP32 <strong>'+m32+' ms</strong></span><span>FP16 <strong>'+m16+' ms</strong></span>';
+}
+batches.forEach((b,i)=>b.addEventListener('click',()=>showBatch(i)));
+const toggles=all('.switch button');
+function study(n){
+ toggles.forEach((button,i)=>{
+  button.setAttribute('aria-pressed',String(i===n));
+  document.getElementById(button.getAttribute('aria-controls')).hidden=i!==n;
+ });
+ if(n===0) drawRatio();
+}
+toggles.forEach((button,i)=>button.addEventListener('click',()=>study(i)));
+all('.switch,.range,.variants,.bars').forEach(el=>el.hidden=false);
+showBatch(3);study(0);
+window.addEventListener('resize',()=>{if(!$('#fluid').hidden)drawRatio()});
+
+// Four analytical modes of u_tt = u_xx + u_yy, unit square, fixed boundaries.
+function paintWave(c,t){
+ const N=49, PI=Math.PI, sin=Math.sin, cos=Math.cos;
+ const modes=[[2,2,.69],[1,3,-.42],[3,1,.46],[5,2,.17]];
+ const grid=[];
+ const amplitudes=modes.map(([m,n,a])=>a*cos(PI*Math.hypot(m,n)*t));
+ for(let j=0;j<=N;j++){
+  const row=[];
+  for(let i=0;i<=N;i++){
+   const x=i/N,y=j/N;
+   const z=modes.reduce((s,[m,n],k)=>s+amplitudes[k]*sin(PI*m*x)*sin(PI*n*y),0);
+   row.push([310+350*(x-.5)-242*(y-.5),210+113*(x-.5)+158*(y-.5)-123*z,z]);
+  }
+  grid.push(row);
+ }
+ c.clearRect(0,0,620,420);
+ function poly(points,color,stroke,width){
+  c.beginPath(); points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y)); c.closePath();
+  c.fillStyle=color;c.fill();c.strokeStyle=stroke;c.lineWidth=width;c.stroke();
+ }
+ const palette=[[22,39,119],[22,81,177],[16,132,184],[56,192,186],[167,232,208],[255,214,143],[255,140,91]];
+ const tint=z=>{
+  const k=Math.max(0,Math.min(5.999,(z+1.05)*3)),i=Math.floor(k);
+  return 'rgb('+palette[i].map((v,j)=>Math.round(v+(k-i)*(palette[i+1][j]-v))).join(',')+')';
+ };
+ const base=[[14,232.5],[256,74.5],[606,187.5],[364,345.5]];
+ c.save();c.translate(0,34);
+ poly(base,'#e7edf7','#b2c5e0',1.2);
+ c.restore();
+ for(let k=0;k<4;k++){
+  let a=base[k],b=base[(k+1)%4];
+  poly([a,[a[0],a[1]+34],[b[0],b[1]+34],b],k===2?'#d8e8f8':'#e2eef9','#b1cbe6',.8);
+ }
+ c.lineJoin='round';
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+  const points=[grid[j][i],grid[j][i+1],grid[j+1][i+1],grid[j+1][i]];
+  const z=points.reduce((a,p)=>a+p[2],0)/4;
+  poly(points,tint(z),'rgba(14,51,104,.59)',.78);
+ }
+}
+const field=$('#field'), time=$('#time'),ctx=field.getContext('2d');
+if(ctx){
+ ctx.scale(2,2);
+ const updateWave=()=>{
+  const t=Number(time.value)/1000;
+  $('#instant').value='t = '+t.toFixed(3);
+  time.setAttribute('aria-valuetext','Time '+t.toFixed(3));
+  paintWave(ctx,t);
+ };
+ time.addEventListener('input',updateWave);
+ updateWave();
+}else $('.model').hidden=true;
+</script>
+</body>
+</html>
