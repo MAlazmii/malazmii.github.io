@@ -243,6 +243,7 @@ footer .social .cv:hover{text-decoration:none}
 #queue{border-top:1px solid #405675;padding-top:2rem;margin-top:2.3rem}
 #queue p{max-width:82ch;margin:.75rem 0;color:#d7e2ee}
 #queue .ext{font-size:.95rem}
+@media print{#queue{display:block!important;break-inside:avoid}#queue p,#queue a,#times caption{color:#122748}}
 </style>
 </head>
 <body id="top">
@@ -308,7 +309,7 @@ footer .social .cv:hover{text-decoration:none}
   <div class="row">
    <div><h2 id="results-heading">Inside the benchmarks</h2><p class="sub">Change the latency limit or explore the effect of grid size.</p></div>
    <div class="switch" role="group" aria-label="Choose a benchmark" hidden>
-    <button type="button" aria-controls="inference" aria-pressed="true">AI inference</button>
+    <button type="button" aria-controls="inference" aria-pressed="true">CPU inference</button>
     <button type="button" aria-controls="fluid" aria-pressed="false">GPU solver</button>
    </div>
   </div>
@@ -344,7 +345,7 @@ footer .social .cv:hover{text-decoration:none}
   <article id="inference" class="study">
    <div>
     <h3>Which batch fits the time limit?</h3>
-    <p>I trained a PyTorch classifier on handwritten digits. It recognised 353 of 360 test images. Larger batches let it process more images per second, but each batch took longer.</p>
+    <p>I trained a PyTorch classifier on handwritten digits. It recognised 353 of 360 test images. With FP32, larger batches processed more images per second and took longer to finish. With FP16, throughput peaked at batch 32.</p>
     <div id="picker" hidden><label class="budget" for="limit">Batch latency limit at p95
       <select id="limit"><option value="0.05">0.05 ms</option><option value="0.1">0.1 ms</option><option value="0.5">0.5 ms</option><option value="1">1 ms</option><option value="2" selected>2 ms</option><option value="4">4 ms</option><option value="5">5 ms</option><option value="20">20 ms</option></select>
     </label>
@@ -401,8 +402,14 @@ footer .social .cv:hover{text-decoration:none}
   <article class="entry">
    <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><g fill="#204fb0"><rect x="19.2" y="9" width="5.6" height="5.6" rx=".8"/><rect x="39" y="9" width="5.6" height="5.6" rx=".8"/><rect x="12.6" y="15.6" width="5.6" height="5.6" rx=".8"/><rect x="25.8" y="15.6" width="5.6" height="5.6" rx=".8"/><rect x="32.4" y="15.6" width="5.6" height="5.6" rx=".8"/><rect x="45.6" y="15.6" width="5.6" height="5.6" rx=".8"/><rect x="6" y="22.2" width="5.6" height="5.6" rx=".8"/><rect x="52.2" y="22.2" width="5.6" height="5.6" rx=".8"/><rect x="6" y="28.8" width="5.6" height="5.6" rx=".8"/><rect x="12.6" y="28.8" width="5.6" height="5.6" rx=".8"/><rect x="45.6" y="28.8" width="5.6" height="5.6" rx=".8"/><rect x="52.2" y="28.8" width="5.6" height="5.6" rx=".8"/><rect x="12.6" y="35.4" width="5.6" height="5.6" rx=".8"/><rect x="45.6" y="35.4" width="5.6" height="5.6" rx=".8"/><rect x="12.6" y="42" width="5.6" height="5.6" rx=".8"/><rect x="45.6" y="42" width="5.6" height="5.6" rx=".8"/><rect x="12.6" y="48.6" width="5.6" height="5.6" rx=".8"/><rect x="19.2" y="48.6" width="5.6" height="5.6" rx=".8"/><rect x="25.8" y="48.6" width="5.6" height="5.6" rx=".8"/><rect x="32.4" y="48.6" width="5.6" height="5.6" rx=".8"/><rect x="39" y="48.6" width="5.6" height="5.6" rx=".8"/><rect x="45.6" y="48.6" width="5.6" height="5.6" rx=".8"/></g><path fill="#0b837e" d="M20 20h24v28H20z"/></svg>
    <div><h3>Clothing classification</h3><p class="lang">TensorFlow, Keras</p></div>
-   <p class="brief">I trained a convolutional neural network on Fashion-MNIST. The original notebook recorded 90.84% accuracy on 10,000 test images across ten categories.</p>
-   <a class="ext" aria-label="Notebook for Clothing classification" href="https://github.com/MAlazmii/ImageClassificationWithCNN_">Notebook<svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+   <p class="brief">In a ten-epoch Fashion-MNIST run, my CNN classified 8,727 of 10,000 images correctly. It found 858 shirts but also called 757 other items shirts. The confusion matrix shows which clothes it mixed up.</p>
+   <a class="ext" aria-label="Error analysis for clothing classification" href="https://github.com/MAlazmii/ImageClassificationWithCNN_/tree/main/evaluation">Error analysis <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+  </article>
+  <article class="entry">
+   <svg class="art" aria-hidden="true" viewBox="0 0 64 64" fill="none"><g stroke="#1748be" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="12" width="22" height="35" rx="2"/><path d="m40 19 19-5 2 35-19 4Z"/></g><path stroke="#078376" stroke-width="1.5" d="m9 20 37 6M18 28l37 4M12 40l36 3"/><g fill="#1748be"><circle cx="9" cy="20" r="2.6"/><circle cx="18" cy="28" r="2.6"/><circle cx="12" cy="40" r="2.6"/><circle cx="46" cy="26" r="2.6"/><circle cx="55" cy="32" r="2.6"/><circle cx="48" cy="43" r="2.6"/></g></svg>
+   <div><h3>Matching points across images</h3><p class="lang">Python, OpenCV</p></div>
+   <p class="brief">I tested ORB and SIFT on 12 synthetic image pairs with known transformations. After filtering, 33 of 9,418 retained ORB matches still missed the target by more than three pixels. The filter also discarded 405 correct matches.</p>
+   <a class="ext" href="https://github.com/MAlazmii/2D-Convolution-SIFT-FeatureMatching/tree/main/validation/geometry">Check the matches <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
   </article>
   <article class="entry">
    <svg class="art" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V54H59M12 39H57M12 24H57" stroke="#ccd9e9" stroke-width="1.6"/><path d="M6 9V54H59" stroke="#204fb0" stroke-width="1.6"/><path d="M11 44 19 31 27 36 36 20 44 28" stroke="#204fb0" stroke-width="2.5"/><path d="M44 28 51 18 59 12" stroke="#087871" stroke-width="2.5" stroke-dasharray="3 4"/><circle cx="44" cy="28" r="3" fill="#087871"/><circle cx="59" cy="12" r="3" fill="#087871"/></svg>
@@ -519,7 +526,7 @@ function chooseBatch(){
   return;
  }
  const [size,type,rate,,p95]=Array.from(best.cells,c=>c.textContent);
- choice.textContent='Batch '+size+' in '+type+' was fastest within the limit. It processed '+rate+' images/s at '+p95+' ms p95.';
+ choice.textContent='Batch '+size+' in '+type+' had the highest throughput within the limit. It processed '+rate+' images/s at '+p95+' ms p95.';
 }
 const maxRate=Math.max(...timings.map(r=>Number(r.dataset.rate)));
 timings.forEach(row=>row.style.setProperty('--len',100*row.dataset.rate/maxRate+'%'));
