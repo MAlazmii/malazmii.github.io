@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f9fc">
+<title>Timeline Explorer | Mohammed Alazmi</title>
+<meta name="description" content="Search fictional research papers, generate a report and explore papers by year. A software case study by Mohammed Alazmi.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%2313264a'/%3E%3Cpath fill='none' stroke='%2389e8df' stroke-width='4' d='M4 28L13 12L20 25L27 12L36 28'/%3E%3C/svg%3E">
+<style>
+:root {
+  --paper: #f8f9fc; --ink: #122748; --slate: #425776; --rule: #cbd5e1;
+  --blue: #1748be; --mint: #84ead3; --coral: #ffa389;
+  --gap: clamp(1.25rem, 5vw, 4.5rem);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, h3, p, figure, ul { margin: 0 }
+body {
+  font: 1rem/1.55 "Avenir Next","Segoe UI",system-ui,sans-serif;
+  color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased;
+}
+body, input, button { font-variant-numeric: tabular-nums }
+h1, h2, h3 { font-weight: 660; line-height: 1.08; letter-spacing: -.045em; text-wrap: balance }
+h1 { font-size: clamp(3rem, 5.8vw, 5.15rem); letter-spacing: -.068em }
+h2 { font-size: clamp(1.85rem, 3vw, 2.75rem) }
+h3 { font-size: 1.3rem; letter-spacing: -.027em }
+p { color: var(--slate); text-wrap: pretty; max-width: 60ch }
+a, .link { color: var(--blue); font-weight: 600; text-underline-offset: .24em; text-decoration-thickness: 1px }
+a:hover, .link:hover { color: var(--ink) }
+button, input { font: inherit; color: inherit; border: 0; padding: 0; background: none; min-width: 0 }
+button { cursor: pointer; touch-action: manipulation }
+.link { text-decoration: underline; padding: .6rem 0 }
+:focus-visible { outline: 3px solid #c34b23; outline-offset: 4px }
+[tabindex="-1"]:focus { outline: none }
+[tabindex="-1"] { scroll-margin-top: 1.5rem }
+svg { display: block }
+.ico { width: 1.18em; height: 1.18em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round }
+.wrap { width: min(1140px, 100% - 2 * var(--gap)); margin: auto }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem }
+header { padding-block: 1.4rem; border-bottom: 1px solid var(--rule) }
+header a { color: var(--ink); text-decoration: none; font-size: .97rem }
+header a:hover { color: var(--blue); text-decoration: underline }
+.brand { display: inline-flex; align-items: center; gap: .6rem; font-size: 1.06rem; letter-spacing: -.025em }
+.brand svg { width: 2.05rem }
+.search { padding: clamp(2rem, 5vw, 4.4rem) 0; display: grid; grid-template-columns: 1.28fr 1fr; align-items: center; gap: 4% }
+.intro { margin: 1.05rem 0 1.7rem; max-width: 47ch; font-size: clamp(1rem, 1.5vw, 1.15rem) }
+label { font-weight: 620 }
+.field {
+  display: flex; align-items: center; gap: .8rem; padding: .4rem .4rem .4rem 1rem;
+  margin-top: .45rem; background: white; border: 1px solid #91a5be; border-radius: .72rem;
+}
+.field .ico { color: var(--slate) }
+input { flex: 1; padding: .5rem .15rem; font-size: 1.1rem }
+input:focus-visible { outline: none }
+.field:focus-within { outline: 3px solid var(--blue); outline-offset: 2px }
+.primary { display: inline-flex; justify-content: center; align-items: center; gap: .65rem; background: var(--blue); color: white; border-radius: .48rem; font-weight: 620; padding: .78rem 1.1rem; min-height: 48px }
+.primary:hover { background: var(--ink) }
+.examples { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.1rem; font-size: .94rem; padding-top: .3rem }
+#feedback { font-size: .94rem; margin-top: .25rem }
+#feedback.error { color: #9b2d10; font-weight: 600 }
+.art { width: 100%; max-width: 480px; justify-self: center }
+#report { border-top: 1px solid var(--rule); padding: 2.3rem 0 3rem }
+.summary { display: flex; justify-content: space-between; align-items: center; gap: 1.25rem; padding: clamp(1.4rem, 3vw, 2.4rem); background: var(--ink); border-radius: 1rem; color: white }
+.summary div { min-width: 0 }
+.summary h2 { overflow-wrap: anywhere }
+.summary p { color: #d6e3f4; margin-top: .6rem }
+.summary .primary { color: var(--ink); background: var(--mint); flex: none }
+.summary .primary:hover { background: white }
+.summary .primary:focus-visible { outline-color: var(--coral) }
+#timeline { padding: 1.8rem 0 1.55rem; border-bottom: 1px solid var(--rule) }
+#timeline p, .count { font-size: .94rem }
+#timeline p { margin-top: .6rem }
+#bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-top: 1rem }
+#bars button { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: .35rem; border-radius: .5rem; height: 11.7rem; font-weight: 600; padding: .5rem 0; color: var(--slate); position: relative }
+#bars button::before { content: ""; position: absolute; bottom: 2.45rem; width: 100%; border-bottom: 1px solid #8499b8 }
+#bars button:enabled:hover { background: #eaf0fc }
+#bars button[aria-pressed="true"] { background: #d9e4fc; color: var(--ink) }
+#bars button:disabled { cursor: default; color: #5c6d85 }
+#bars span { width: min(55%, 3.8rem); height: var(--height); border-radius: .32rem .32rem 0 0; background: var(--blue); z-index: 1 }
+#bars button[aria-pressed="true"] span { background: var(--ink); box-shadow: inset 0 5px var(--coral) }
+#bars time { line-height: 1.6rem; font-size: clamp(.8rem, 2.4vw, 1rem) }
+.papers { padding-top: 2rem }
+#entries { list-style: none; padding: 0; margin-top: .9rem; border-top: 1px solid var(--rule) }
+#entries li { display: grid; grid-template-columns: 4.2rem 1fr auto; align-items: baseline; column-gap: 1rem; border-bottom: 1px solid var(--rule); padding: 1rem 0 }
+#entries time { font-weight: 650; color: var(--blue) }
+#entries strong { font-size: 1.08rem; letter-spacing: -.02em; font-weight: 600 }
+#entries span { color: var(--slate); font-size: .94rem }
+#case-study { border-top: 1px solid var(--rule); display: grid; grid-template-columns: 2fr 3fr; gap: 2rem; padding-block: clamp(2.25rem, 5vw, 4.4rem) }
+#case-study h2 { max-width: 17ch }
+#case-study p + p { margin-top: .9rem }
+#case-study b { color: var(--ink); font-weight: 620 }
+footer { padding: 1.75rem 0; border-top: 1px solid var(--rule); font-size: .94rem; color: var(--slate) }
+@media (max-width: 940px) {
+  .search { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.4rem }
+  .intro { margin: .9rem 0 1.4rem }
+  #entries li { grid-template-columns: 3.2rem 1fr }
+  #entries span { grid-column: 2 }
+}
+@media (max-width: 760px) {
+  .search, #case-study { grid-template-columns: minmax(0, 1fr) }
+  .search { padding-top: 2.4rem }
+  .art { max-width: 320px }
+  .search:has(+ #report:not([hidden])) .art { display: none }
+  #case-study { gap: 1rem }
+  #case-study h2 { max-width: 24ch }
+  .summary { flex-direction: column; align-items: stretch }
+  .summary .primary { align-self: flex-start }
+  header { padding-block: 1.1rem }
+}
+@media (max-width: 500px) {
+  h1 { font-size: clamp(2rem, 10vw, 3rem) }
+  header a, .brand { font-size: .91rem }
+  .brand svg { width: 1.7rem }
+  .field { flex-wrap: wrap; background: none; border: none; padding: 0; gap: .8rem }
+  .field:focus-within { outline: none }
+  .field .ico { display: none }
+  input { flex: 1 0 100%; padding: .75rem 1rem; border-radius: .48rem; border: 1px solid #91a5be; background: white }
+  input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px }
+  .primary { width: 100% }
+  .examples { column-gap: .9rem }
+  #entries li { column-gap: .35rem }
+  #entries strong { font-size: 1rem }
+  #bars time { font-size: clamp(.68rem, 3vw, .85rem) }
+  #report { padding: 1.5rem 0 }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #bars span { transform-origin: bottom; animation: grow .28s ease-out }
+  @keyframes grow { from { transform: scaleY(0) } }
+}
+</style>
+</head>
+<body>
+<header class="wrap row">
+  <a class="brand" href="../index.html">
+    <svg aria-hidden="true" viewBox="0 0 40 34"><rect width="40" height="34" rx="8" fill="#122748"/><path d="M5 25 13 10 20 23 27 10 35 25" fill="none" stroke="#84ead3" stroke-width="3.6"/></svg>
+    Mohammed Alazmi
+  </a>
+  <a href="#case-study">Case study</a>
+</header>
+<main class="wrap">
+  <section class="search" aria-labelledby="title">
+    <div>
+      <h1 id="title">Timeline Explorer</h1>
+      <p class="intro">Search 20 fictional research papers, generate a report and open the timeline to see what appeared each year.</p>
+      <form id="search" role="search">
+        <label for="topic">Search by topic, title or year</label>
+        <div class="field">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input id="topic" type="search" value="GPU" placeholder="All papers" autocomplete="off" maxlength="80" aria-describedby="feedback">
+          <button class="primary" type="submit">Generate report</button>
+        </div>
+        <div class="examples" role="group" aria-label="Example searches">
+          <button type="button" class="link">GPU</button>
+          <button type="button" class="link">Robotics</button>
+          <button type="button" class="link">Forecasting</button>
+          <button type="button" class="link" data-all>All papers</button>
+        </div>
+        <p role="status" id="feedback"></p>
+      </form>
+      <noscript>Enable JavaScript to try the search and timeline. The case study is available below.</noscript>
+    </div>
+    <svg class="art" viewBox="0 0 460 365" aria-hidden="true">
+      <defs>
+        <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="1.4" fill="#aebfdc"/></pattern>
+        <g id="paper">
+          <path d="M0 0h145l28 28v191H0Z" fill="currentColor" stroke="#122748" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M145 0v28h28" fill="#f8f9fc" stroke="#122748" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M20 57h131M20 72h90" stroke="#122748" stroke-width="7"/>
+          <path d="M20 91h131M20 101h117M20 111h126M20 121h98" stroke="#58708f" stroke-width="3"/>
+        </g>
+      </defs>
+      <rect x="7" y="28" width="445" height="293" fill="url(#grid)"/>
+      <g transform="translate(32 77) rotate(-13)">
+        <use href="#paper" color="#ffa389"/><path d="M20 145h60m-60 12h60m-60 12h60m-60 12h60" stroke="#122748" stroke-width="3"/>
+        <text x="19" y="33" fill="#122748" font-size="19" font-weight="650">2019</text>
+      </g>
+      <g transform="translate(146 67) rotate(-3)">
+        <use href="#paper" color="#84ead3"/><circle cx="63" cy="166" r="27" fill="none" stroke="#122748" stroke-width="10"/>
+        <text x="19" y="33" fill="#122748" font-size="19" font-weight="650">2022</text>
+      </g>
+      <g transform="translate(247 56) rotate(12)">
+        <use href="#paper" color="white"/>
+        <text x="19" y="33" fill="#122748" font-size="19" font-weight="650">2025</text>
+        <path d="M18 194h138" stroke="#122748" stroke-width="2"/>
+        <path d="M32 193v-25m28 25v-14m28 14v-42m28 42v-31m28 31v-54" stroke="#1748be" stroke-width="16"/>
+      </g>
+      <path d="M24 331h411" fill="none" stroke="#122748" stroke-width="2"/>
+      <g stroke="#122748" stroke-width="2">
+        <circle cx="91" cy="331" r="7" fill="#ffa389"/><circle cx="231" cy="331" r="7" fill="#84ead3"/><circle cx="372" cy="331" r="7" fill="white"/>
+      </g>
+    </svg>
+  </section>
+
+  <section id="report" hidden aria-labelledby="report-title">
+    <div class="summary">
+      <div>
+        <h2 tabindex="-1" id="report-title"></h2>
+        <p id="overview"></p>
+      </div>
+      <button type="button" class="primary" id="toggle" aria-expanded="false" aria-controls="timeline">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>
+        <span>Open timeline</span>
+      </button>
+    </div>
+    <section id="timeline" hidden aria-labelledby="chart-title">
+      <h3 id="chart-title" tabindex="-1">Papers by publication year</h3>
+      <p id="guide">Choose a year to filter the paper list. Choose it again to see every match.</p>
+      <div id="bars" role="group" aria-labelledby="chart-title" aria-describedby="guide"></div>
+    </section>
+    <section class="papers" aria-labelledby="papers-title">
+      <div class="row">
+        <h3 id="papers-title" aria-live="polite" aria-atomic="true"></h3>
+        <button class="link" id="clear-year" type="button" hidden>Show all years</button>
+      </div>
+      <ul id="entries"></ul>
+      <div class="row">
+        <button type="button" id="edit" class="link">Edit search</button>
+        <span class="count">Fictional demo data</span>
+      </div>
+    </section>
+  </section>
+
+  <section id="case-study" aria-labelledby="study-title">
+    <h2 id="study-title">Why the report needs an “Open timeline” button</h2>
+    <div>
+      <p><b>My role.</b> I led a team of six, built the Streamlit viewer, connected it to our command-line workflow and wrote 17 test cases.</p>
+      <p><b>What we observed.</b> All four participants in the original study completed the search and report task. Two were unsure how to open the chart.</p>
+      <p><b>What changed.</b> This independent browser demo puts the chart button beside the report heading. Each year links directly to the papers behind its count.</p>
+      <p><b>Next test.</b> Can a new reader use the timeline to isolate the GPU papers from 2024 without a hint? This version still needs a human retest.</p>
+    </div>
+  </section>
+</main>
+<footer class="wrap row">
+  <a href="../index.html">Back to portfolio</a>
+  <span>Search runs entirely in your browser.</span>
+</footer>
+<script>
+'use strict';
+const papers = [
+  [2019, 'Scheduling ocean simulations on a shared GPU', 'GPU computing'],
+  [2019, 'A tactile compass for a greenhouse rover', 'Robotics'],
+  [2020, 'Forecasting spare part demand at a small port', 'Forecasting'],
+  [2020, 'A robot that checks its own wheel alignment', 'Robotics'],
+  [2021, 'Efficient GPU sorting for rainfall maps', 'GPU computing'],
+  [2021, 'Forecasting ferry arrivals in fog', 'Forecasting'],
+  [2022, 'GPU inference on a warehouse robot', 'Robotics'],
+  [2022, 'Tracing GPU memory traffic in a river model', 'GPU computing'],
+  [2022, 'A forecasting model for shared bicycle docks', 'Forecasting'],
+  [2023, 'Can a robot read worn aisle markings?', 'Robotics'],
+  [2023, 'Short batches for GPU inference at the edge', 'GPU computing'],
+  [2023, 'Forecasting the first frost in valley orchards', 'Forecasting'],
+  [2024, 'GPU kernels for wind tunnel sensors', 'GPU computing'],
+  [2024, 'GPU inference for night navigation', 'Robotics'],
+  [2024, 'Moving a flood simulation to a single GPU', 'GPU computing'],
+  [2024, 'Forecasting heat demand in a school district', 'Forecasting'],
+  [2025, 'Mapping a vineyard with two ground robots', 'Robotics'],
+  [2025, 'Sharing GPU memory between coastal simulations', 'GPU computing'],
+  [2025, 'Forecasting energy use in autonomous greenhouses', 'Forecasting'],
+  [2025, 'Low power inference for a sorting robot', 'Robotics']
+].map(([year, title, topic]) => ({year, title, topic}));
+const years = [...new Set(papers.map(p => p.year))].sort((a,b) => a - b);
+const byId = id => document.getElementById(id);
+const field = byId('topic');
+const report = byId('report');
+const timeline = byId('timeline');
+const toggle = byId('toggle');
+const bars = byId('bars');
+const feedback = byId('feedback');
+let matches = [];
+let selectedYear = null;
+const amount = n => n + (n === 1 ? ' paper' : ' papers');
+function element(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+function search() {
+  const words = field.value.toLowerCase().trim().split(/\s+/);
+  return papers.filter(({year, title, topic}) => {
+    const index = [year, title, topic].join(' ').toLowerCase();
+    return words.every(word => index.includes(word));
+  });
+}
+function preview() {
+  report.hidden = true;
+  const count = search().length;
+  feedback.classList.toggle('error', !count);
+  feedback.textContent = count ? amount(count) + ' found.' : 'No matches. Try a shorter phrase or select All papers.';
+}
+function showPapers(year) {
+  selectedYear = year;
+  for (const button of bars.children) {
+    button.setAttribute('aria-pressed', String(Number(button.value) === year));
+  }
+  const visible = year === null ? matches : matches.filter(p => p.year === year);
+  byId('papers-title').textContent = amount(visible.length) + (year === null ? ' in this report' : ' in ' + year);
+  byId('clear-year').hidden = year === null;
+  byId('entries').replaceChildren(...visible.map(p => {
+    const li = document.createElement('li');
+    li.append(element('time', p.year), element('strong', p.title), element('span', p.topic));
+    return li;
+  }));
+}
+function setOpen(open) {
+  timeline.hidden = !open;
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.querySelector('span').textContent = open ? 'Close timeline' : 'Open timeline';
+  if (!open) showPapers(null);
+}
+function focusHeading(node, anchor = node) {
+  node.focus({preventScroll:true});
+  anchor.scrollIntoView({block:'start'});
+}
+function generate(event) {
+  event.preventDefault();
+  preview();
+  matches = search();
+  if (!matches.length) { field.focus(); return; }
+  const counts = years.map(year => matches.filter(p => p.year === year).length);
+  const peak = Math.max(...counts);
+  const active = years.filter((_, i) => counts[i]);
+  const peakYears = years.filter((_, i) => counts[i] === peak);
+  const query = field.value.trim();
+  byId('report-title').textContent = query ? 'Report for “' + query + '”' : 'All papers';
+  const overview = active.length === 1
+    ? amount(matches.length) + ' from ' + active[0] + '.'
+    : amount(matches.length) + ' across ' + active.length + ' years. ' +
+      (peakYears.length === 1 ? peakYears[0] + ' led with ' + amount(peak) + '.'
+        : peakYears.length + ' years tied for the most papers (' + peak + ' each).');
+  byId('overview').textContent = overview;
+  bars.replaceChildren(...years.map((year, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.value = year;
+    button.disabled = counts[i] === 0;
+    button.setAttribute('aria-label', year + ', ' + amount(counts[i]));
+    const bar = document.createElement('span');
+    bar.style.setProperty('--height', (7.2 * counts[i] / peak) + 'rem');
+    button.append(element('b', counts[i]), bar, element('time', year));
+    button.addEventListener('click', () => showPapers(selectedYear === year ? null : year));
+    return button;
+  }));
+  setOpen(false);
+  report.hidden = false;
+  focusHeading(byId('report-title'));
+}
+field.addEventListener('input', preview);
+document.querySelectorAll('.examples button').forEach(button => {
+  button.addEventListener('click', () => {
+    field.value = button.hasAttribute('data-all') ? '' : button.textContent;
+    preview();
+    field.focus();
+    field.select();
+  });
+});
+byId('search').addEventListener('submit', generate);
+toggle.addEventListener('click', () => {
+  setOpen(timeline.hidden);
+  if (!timeline.hidden) focusHeading(byId('chart-title'), byId('report-title'));
+});
+byId('clear-year').addEventListener('click', () => {
+  const previous = bars.querySelector('[aria-pressed="true"]');
+  showPapers(null);
+  previous.focus();
+});
+byId('edit').addEventListener('click', () => { field.focus(); field.select(); });
+preview();
+</script>
+</body>
+</html>

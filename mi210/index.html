@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HIP and OpenMP on the MI210 • Mohammed Alazmi</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf5f5;color:#102e39;font:16px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1136px,94%);margin:0 auto;padding:clamp(24px,5vw,60px) 0}
+header{display:grid;grid-template-columns:1.1fr 1fr;gap:4%;align-items:center;margin:0 1% 32px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(36px,4.1vw,58px);font-weight:600;letter-spacing:-.047em;line-height:1.02;text-wrap:balance}
+h2{font-size:clamp(19px,1.65vw,23px);font-weight:600;letter-spacing:-.03em;line-height:1.22}
+header p{font-size:clamp(17px,1.55vw,20px);line-height:1.46}
+strong,.ratio{color:#06665f;fill:#06665f;font-weight:700}
+section{display:grid;grid-template-columns: minmax(0,1.52fr) minmax(352px,1fr);background:white;border-radius:17px;align-items:start}
+figure,.data{padding:clamp(20px,2.4vw,32px)}
+.data{padding-left:0}
+small,figcaption,.key,footer{color:#3d5e6f}
+small{display:block;margin-top:6px;font-size:14px}
+svg{display:block;width:100%;margin:20px 0 0;font-size:17px;color:#3d5e6f}
+svg.compact{display:none;font-size:11px}
+.ratio{font-size:1.25em}
+figcaption{text-align:center;font-size:14px}
+summary,.key{display:grid;grid-template-columns:1.25fr 1fr 1fr .8fr;align-items:center;text-align:right;padding:10px 4px}
+summary{list-style:none;border-top:1px solid #dfe9ec;cursor:pointer;font-size:15px}
+summary::-webkit-details-marker{display:none}
+summary:hover,details[open] summary{background:#e4f5f3}
+summary:focus-visible,a:focus-visible{outline:3px solid #1567b8;outline-offset:2px}
+.key{font-size:14px;margin-top:13px}
+summary span:first-child,.key span:first-child{text-align:left}
+summary span:first-child::before{content:"+";display:inline-block;width:1.1em;font-weight:bold;color:#087570}
+details[open] summary span:first-child::before{content:"−"}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;margin:8px 0 14px}
+th,td{padding:3px 9px}th:first-child{text-align:left}
+caption{font-size:13px;margin-bottom:5px}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:5%;padding:26px 1%}
+aside h2{font-size:19px;margin-bottom:6px}
+aside p{font-size:15px;color:#314f5b}
+footer{font-size:14px;padding:14px 1% 0;border-top:1px solid #bcd2d5;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:#06665f;text-underline-offset:3px}
+@media(max-width:900px){
+section,aside,header{grid-template-columns:1fr;gap:18px} .data{padding:0 20px 20px}
+header p{max-width:64ch}main{width:min(94%,700px)}header{margin-bottom:24px}
+}
+@media(max-width:550px){
+figure{padding:17px 12px 0}.wide{display:none}svg.compact{display:block}.key,summary{font-size:13px}
+.data{padding:8px 12px 14px}small,figcaption{font-size:13px}footer{display:grid}
+}
+@media print{body{background:white}main{padding:0}header{margin-bottom:12px}details{break-inside:avoid}}
+</style>
+<main><nav style="margin-bottom:1.5rem"><a href="../index.html#fluid">Back to GPU performance</a></nav>
+<header>
+<h1>When does writing a HIP kernel pay off?</h1>
+<p>On one AMD MI210, native HIP ran a fluid simulation <strong>2.01×</strong> as fast as OpenMP on the smallest grid. At 18,432 points per side, that advantage narrowed to <strong>1.03×</strong>.</p>
+</header>
+<section aria-label="Measured results">
+<figure>
+<h2>How the advantage changes with grid size</h2>
+<small>Mean OpenMP time divided by mean HIP time. At 1× both take the same time.</small>
+<svg aria-hidden="true" class="wide" viewBox="0 0 780 308" fill="currentColor"><path d="M49 264.00 H741" stroke="#778d98"/><text x="42" y="268.00" text-anchor="end">1×</text><path d="M49 209.00 H741" stroke="#d7e1e6"/><text x="42" y="213.00" text-anchor="end">1.25×</text><path d="M49 154.00 H741" stroke="#d7e1e6"/><text x="42" y="158.00" text-anchor="end">1.5×</text><path d="M49 99.00 H741" stroke="#d7e1e6"/><text x="42" y="103.00" text-anchor="end">1.75×</text><path d="M49 44.00 H741" stroke="#d7e1e6"/><text x="42" y="48.00" text-anchor="end">2×</text><polygon points="49,264 49.00,41.16 95.13,157.85 187.40,228.69 279.67,245.79 371.93,251.98 464.20,254.71 741.00,257.30 741,264" fill="#cdeeea"/><polyline points="49.00,41.16 95.13,157.85 187.40,228.69 279.67,245.79 371.93,251.98 464.20,254.71 741.00,257.30" fill="none" stroke="#087570" stroke-width="3" stroke-linejoin="round"/><circle cx="49.00" cy="41.16" r="4.5" fill="#fff" stroke="#087570" stroke-width="2.5"/><text x="49.00" y="287" text-anchor="middle">1,152</text><text class="ratio" x="49.00" y="28.16" text-anchor="start">2.01×</text><circle cx="95.13" cy="157.85" r="4.5" fill="#fff" stroke="#087570" stroke-width="2.5"/><text x="95.13" y="287" text-anchor="middle">2,304</text><circle cx="187.40" cy="228.69" r="4.5" fill="#fff" stroke="#087570" stroke-width="2.5"/><text x="187.40" y="287" text-anchor="middle">4,608</text><circle cx="279.67" cy="245.79" r="4.5" fill="#fff" stroke="#087570" stroke-width="2.5"/><text x="279.67" y="287" text-anchor="middle">6,912</text><circle cx="371.93" cy="251.98" r="4.5" fill="#fff" stroke="#087570" stroke-width="2.5"/><text x="371.93" y="287" text-anchor="middle">9,216</text><circle cx="464.20" cy="254.71" r="4.5" fill="#fff" stroke="#087570" stroke-width="2.5"/><text x="464.20" y="287" text-anchor="middle">11,520</text><circle cx="741.00" cy="257.30" r="4.5" fill="#fff" stroke="#087570" stroke-width="2.5"/><text x="741.00" y="287" text-anchor="middle">18,432</text><text class="ratio" x="741.00" y="244.30" text-anchor="end">1.03×</text></svg><svg aria-hidden="true" class="compact" viewBox="0 0 336 232" fill="currentColor"><path d="M37 197.00 H309" stroke="#778d98"/><text x="30" y="201.00" text-anchor="end">1×</text><path d="M37 157.00 H309" stroke="#d7e1e6"/><text x="30" y="161.00" text-anchor="end">1.25×</text><path d="M37 117.00 H309" stroke="#d7e1e6"/><text x="30" y="121.00" text-anchor="end">1.5×</text><path d="M37 77.00 H309" stroke="#d7e1e6"/><text x="30" y="81.00" text-anchor="end">1.75×</text><path d="M37 37.00 H309" stroke="#d7e1e6"/><text x="30" y="41.00" text-anchor="end">2×</text><polygon points="37,197 37.00,34.94 55.13,119.80 91.40,171.32 127.67,183.76 163.93,188.26 200.20,190.24 309.00,192.13 309,197" fill="#cdeeea"/><polyline points="37.00,34.94 55.13,119.80 91.40,171.32 127.67,183.76 163.93,188.26 200.20,190.24 309.00,192.13" fill="none" stroke="#087570" stroke-width="3" stroke-linejoin="round"/><circle cx="37.00" cy="34.94" r="4.5" fill="#fff" stroke="#087570" stroke-width="2.5"/><text x="37.00" y="220" text-anchor="middle">1,152</text><text class="ratio" x="37.00" y="21.94" text-anchor="start">2.01×</text><circle cx="55.13" cy="119.80" r="4.5" fill="#fff" stroke="#087570" stroke-width="2.5"/><circle cx="91.40" cy="171.32" r="4.5" fill="#fff" stroke="#087570" stroke-width="2.5"/><text x="91.40" y="220" text-anchor="middle">4,608</text><circle cx="127.67" cy="183.76" r="4.5" fill="#fff" stroke="#087570" stroke-width="2.5"/><circle cx="163.93" cy="188.26" r="4.5" fill="#fff" stroke="#087570" stroke-width="2.5"/><text x="163.93" y="220" text-anchor="middle">9,216</text><circle cx="200.20" cy="190.24" r="4.5" fill="#fff" stroke="#087570" stroke-width="2.5"/><circle cx="309.00" cy="192.13" r="4.5" fill="#fff" stroke="#087570" stroke-width="2.5"/><text x="309.00" y="220" text-anchor="middle">18,432</text><text class="ratio" x="309.00" y="179.13" text-anchor="end">1.03×</text></svg>
+<figcaption>Interior grid side length in points</figcaption>
+</figure>
+<div class="data">
+<h2>Mean time per iteration</h2>
+<small>Microseconds. Expand a row to see all five repeats.</small>
+<div class="key"><span>Grid</span><span>OpenMP</span><span>HIP</span><span>Ratio</span></div>
+<details>
+<summary><span>1,152²</span><span>184.0</span><span>91.4</span><strong>2.01×</strong></summary>
+<table><caption>1,152 × 1,152 grid · Microseconds per iteration</caption>
+<thead><tr><th scope="col">Repeat</th><th scope="col">OpenMP</th><th scope="col">HIP</th></tr></thead>
+<tbody><tr><th scope="row">1</th><td>185.742</td><td>91.202</td></tr><tr><th scope="row">2</th><td>185.914</td><td>91.610</td></tr><tr><th scope="row">3</th><td>176.964</td><td>91.604</td></tr><tr><th scope="row">4</th><td>185.700</td><td>91.222</td></tr><tr><th scope="row">5</th><td>185.916</td><td>91.535</td></tr></tbody></table></details>
+<details>
+<summary><span>2,304²</span><span>288.0</span><span>194.2</span><strong>1.48×</strong></summary>
+<table><caption>2,304 × 2,304 grid · Microseconds per iteration</caption>
+<thead><tr><th scope="col">Repeat</th><th scope="col">OpenMP</th><th scope="col">HIP</th></tr></thead>
+<tbody><tr><th scope="row">1</th><td>287.777</td><td>194.532</td></tr><tr><th scope="row">2</th><td>288.261</td><td>194.307</td></tr><tr><th scope="row">3</th><td>288.173</td><td>193.775</td></tr><tr><th scope="row">4</th><td>287.635</td><td>194.253</td></tr><tr><th scope="row">5</th><td>287.987</td><td>194.339</td></tr></tbody></table></details>
+<details>
+<summary><span>4,608²</span><span>700.8</span><span>603.9</span><strong>1.16×</strong></summary>
+<table><caption>4,608 × 4,608 grid · Microseconds per iteration</caption>
+<thead><tr><th scope="col">Repeat</th><th scope="col">OpenMP</th><th scope="col">HIP</th></tr></thead>
+<tbody><tr><th scope="row">1</th><td>700.749</td><td>604.192</td></tr><tr><th scope="row">2</th><td>700.687</td><td>603.963</td></tr><tr><th scope="row">3</th><td>701.105</td><td>602.789</td></tr><tr><th scope="row">4</th><td>700.602</td><td>604.080</td></tr><tr><th scope="row">5</th><td>700.810</td><td>604.335</td></tr></tbody></table></details>
+<details>
+<summary><span>6,912²</span><span>1,389.1</span><span>1,282.9</span><strong>1.08×</strong></summary>
+<table><caption>6,912 × 6,912 grid · Microseconds per iteration</caption>
+<thead><tr><th scope="col">Repeat</th><th scope="col">OpenMP</th><th scope="col">HIP</th></tr></thead>
+<tbody><tr><th scope="row">1</th><td>1,388.200</td><td>1,283.020</td></tr><tr><th scope="row">2</th><td>1,389.250</td><td>1,283.070</td></tr><tr><th scope="row">3</th><td>1,389.510</td><td>1,282.430</td></tr><tr><th scope="row">4</th><td>1,389.300</td><td>1,282.730</td></tr><tr><th scope="row">5</th><td>1,389.100</td><td>1,283.250</td></tr></tbody></table></details>
+<details>
+<summary><span>9,216²</span><span>2,364.3</span><span>2,241.8</span><strong>1.05×</strong></summary>
+<table><caption>9,216 × 9,216 grid · Microseconds per iteration</caption>
+<thead><tr><th scope="col">Repeat</th><th scope="col">OpenMP</th><th scope="col">HIP</th></tr></thead>
+<tbody><tr><th scope="row">1</th><td>2,364.950</td><td>2,241.090</td></tr><tr><th scope="row">2</th><td>2,365.400</td><td>2,242.090</td></tr><tr><th scope="row">3</th><td>2,364.020</td><td>2,241.950</td></tr><tr><th scope="row">4</th><td>2,363.690</td><td>2,241.730</td></tr><tr><th scope="row">5</th><td>2,363.490</td><td>2,242.160</td></tr></tbody></table></details>
+<details>
+<summary><span>11,520²</span><span>3,607.8</span><span>3,461.6</span><strong>1.04×</strong></summary>
+<table><caption>11,520 × 11,520 grid · Microseconds per iteration</caption>
+<thead><tr><th scope="col">Repeat</th><th scope="col">OpenMP</th><th scope="col">HIP</th></tr></thead>
+<tbody><tr><th scope="row">1</th><td>3,607.650</td><td>3,461.640</td></tr><tr><th scope="row">2</th><td>3,608.130</td><td>3,461.950</td></tr><tr><th scope="row">3</th><td>3,608.220</td><td>3,461.310</td></tr><tr><th scope="row">4</th><td>3,607.560</td><td>3,461.890</td></tr><tr><th scope="row">5</th><td>3,607.570</td><td>3,461.160</td></tr></tbody></table></details>
+<details>
+<summary><span>18,432²</span><span>9,085.2</span><span>8,816.8</span><strong>1.03×</strong></summary>
+<table><caption>18,432 × 18,432 grid · Microseconds per iteration</caption>
+<thead><tr><th scope="col">Repeat</th><th scope="col">OpenMP</th><th scope="col">HIP</th></tr></thead>
+<tbody><tr><th scope="row">1</th><td>9,085.170</td><td>8,816.630</td></tr><tr><th scope="row">2</th><td>9,085.180</td><td>8,817.140</td></tr><tr><th scope="row">3</th><td>9,084.930</td><td>8,816.610</td></tr><tr><th scope="row">4</th><td>9,086.640</td><td>8,816.750</td></tr><tr><th scope="row">5</th><td>9,084.010</td><td>8,817.100</td></tr></tbody></table></details>
+</div>
+</section>
+<aside>
+<div><h2>What ran</h2><p>I ported a supplied two-dimensional stencil to HIP and compared it with the OpenMP implementation on ARCHER2. Each run used 5,000 iterations. The seven grids, two implementations and five sequential repeats per case produced 70 timings.</p></div>
+<div><h2>What the timers include</h2><p>Both timers include transfers to and from the device. Only OpenMP includes device allocation, which can matter more for short runs. The repeats measure variation within a job. Performance on other GPUs may differ.</p></div>
+</aside>
+<footer><span>Mohammed Alazmi · MSc High Performance Computing · Edinburgh, 2026</span><span><a href="https://github.com/MAlazmii/cfd-gpu-dissertation/blob/main/data/mi210-timings.csv">Timing records</a> &nbsp; <a href="https://github.com/MAlazmii/cfd-gpu-dissertation/blob/main/docs/evidence.md">Methods</a></span></footer>
+</main>
+</html>

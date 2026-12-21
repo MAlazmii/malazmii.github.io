@@ -103,15 +103,6 @@ th,td{text-align:right;padding:.35rem 0;border-bottom:1px solid #445a75;font-wei
 th{text-align:left}
 thead th{font-weight:640;text-align:right}
 thead th:first-child{text-align:left}
-.variants{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.2rem 0 2rem}
-.variants button{font-size:.9rem;color:#d6e4ef;border-bottom:2px solid transparent;padding:.42rem .1rem}
-.variants button[aria-pressed=true]{color:var(--mint);border-color:var(--mint);font-weight:630}
-.bars{padding:0 0 1.55rem}
-.bar{display:grid;grid-template-columns:3.7rem 1fr 3.6rem;align-items:center;gap:.65rem;font-size:.92rem;min-height:46px}
-.barTrack{height:18px;background:#2f4868;border-radius:0 .26rem .26rem 0;overflow:hidden}
-.barTrack i{width:var(--w);display:block;background:var(--mint);height:100%;border-radius:inherit}
-.bar:nth-child(2) i{background:var(--coral)}
-.bar output{text-align:right;font-weight:650}
 .workIntro{color:var(--body);max-width:52ch;margin-top:.9rem}
 .worklist{margin-top:2.35rem;border-top:1px solid var(--rule)}
 .entry{display:grid;grid-template-columns:4rem 1fr 1.4fr auto;gap:clamp(1rem,2.65vw,2.4rem);align-items:center;padding:1.75rem 0;border-bottom:1px solid var(--rule)}
@@ -192,9 +183,6 @@ footer .social .cv:hover{text-decoration:none}
  .switch{width:100%}
  .switch button{flex:1;padding:.4rem .55rem;font-size:.87rem}
  .stats{font-size:.8rem}
- .bar{grid-template-columns:3.3rem minmax(0,1fr) 2.9rem;font-size:.84rem}
- .variants{gap:.6rem}
- .variants button{font-size:.83rem}
  table{font-size:.77rem}
  .school h3{font-size:1.32rem}
  .school .degree{font-size:1rem}
@@ -220,6 +208,41 @@ footer .social .cv:hover{text-decoration:none}
  h2{font-size:22pt}h3,.study h3{font-size:16pt}
  .edu .wrap{display:block}.edu h2{margin-bottom:1.2rem}
 }
+
+.intro{padding-bottom:clamp(2.3rem,4vw,3.6rem)}
+.paths{display:flex;gap:1rem;justify-content:space-between;align-items:stretch;border-top:1px solid var(--rule)}
+.paths a{color:var(--blue);display:flex;align-items:center;gap:.55rem;padding:1.4rem 0;font-weight:620;text-decoration:none}
+.paths a:hover{text-decoration:underline}
+.study{scroll-margin-top:10rem;grid-template-columns:minmax(0,1.1fr) minmax(0,1.65fr)}
+.study .budget{margin:1.5rem 0 .35rem;display:flex;gap:.75rem;align-items:center;font-size:.96rem;flex-wrap:wrap}
+.budget select{font:inherit;font-weight:630;color:var(--ink);border:none;background:#fff;padding:.53rem .8rem;border-radius:.44rem}
+.budget select:focus-visible{outline:3px solid var(--coral);outline-offset:4px}
+#choice{display:block;min-height:4.5em;line-height:1.5;color:var(--mint);font-weight:610;font-size:1rem;margin:.7rem 0}
+#speeds{font-size:.91rem}
+#speeds th,#speeds td{padding:.5rem .38rem}
+#speeds tr.pick{background:#84ead3;color:var(--deep)}
+#speeds tr.pick>*{font-weight:670}
+#speeds th[scope=row]{position:relative}
+#speeds td:nth-child(3){background:linear-gradient(90deg,#4d9ea84d var(--len),transparent var(--len))}
+#speeds caption{font-size:.86rem;line-height:1.5}
+#inference .note{line-height:1.55}
+#inference figure p{margin:.9rem 0 0;font-size:.84rem;color:#c7d6ed}
+@media(max-width:860px){
+ .paths{gap:0;flex-wrap:wrap}
+ .paths a{font-size:.91rem;padding:1.2rem 0}
+ .study{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ .paths{display:block;padding-block:.65rem}
+ .paths a{justify-content:space-between;padding:.62rem 0}
+ #speeds{font-size:clamp(.72rem,3.18vw,.9rem)}
+ #speeds th,#speeds td{padding:.5rem .1rem}
+ .study{scroll-margin-top:13rem}
+}
+@media print{.paths,.budget,#choice{display:none!important}#speeds caption,#inference figure p{color:#122748}}
+#queue{border-top:1px solid #405675;padding-top:2rem;margin-top:2.3rem}
+#queue p{max-width:82ch;margin:.75rem 0;color:#d7e2ee}
+#queue .ext{font-size:.95rem}
 </style>
 </head>
 <body id="top">
@@ -254,7 +277,7 @@ footer .social .cv:hover{text-decoration:none}
  <div>
   <h1 id="name">Mohammed <span>Alazmi</span></h1>
   <p class="title">Machine learning and high performance computing</p>
-  <p class="bio">I train neural networks and write GPU code for scientific simulations. My MSc at the University of Edinburgh focused on how parallel programs use memory and move data.</p>
+  <p class="bio">I build machine learning models and GPU simulations. During my MSc at the University of Edinburgh, I studied how moving data between processors changes the time a program takes.</p>
   <div class="social">
    <a href="mailto:alazmi.ma@outlook.com"><svg class="ico" aria-hidden="true"><use href="#mail"/></svg>Email me</a>
    <a href="https://github.com/MAlazmii">GitHub <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
@@ -275,13 +298,18 @@ footer .social .cv:hover{text-decoration:none}
   </details>
  </figure>
 </section>
+<nav class="wrap paths" aria-label="Explore my work">
+ <a href="#inference">Compare inference results <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+ <a href="#fluid">Explore GPU performance <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+ <a href="timeline-explorer/index.html">Try Timeline Explorer <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+</nav>
 <section id="results" class="block bench" aria-labelledby="results-heading">
  <div class="wrap">
   <div class="row">
-   <div><h2 id="results-heading">Inside the benchmarks</h2><p class="sub">Explore the measurements behind two of my projects.</p></div>
+   <div><h2 id="results-heading">Inside the benchmarks</h2><p class="sub">Change the latency limit or explore the effect of grid size.</p></div>
    <div class="switch" role="group" aria-label="Choose a benchmark" hidden>
-    <button type="button" aria-controls="fluid" aria-pressed="true">GPU solver</button>
-    <button type="button" aria-controls="inference" aria-pressed="false">AI inference</button>
+    <button type="button" aria-controls="inference" aria-pressed="true">AI inference</button>
+    <button type="button" aria-controls="fluid" aria-pressed="false">GPU solver</button>
    </div>
   </div>
   <article id="fluid" class="study">
@@ -289,7 +317,7 @@ footer .social .cv:hover{text-decoration:none}
     <h3>Why did the runtime gap shrink?</h3>
     <p>For my MSc dissertation, I ported a 2D fluid solver to HIP on an AMD Instinct MI210. OpenMP took 2.01 times as long as HIP on the smallest grid. On the largest, the ratio fell to 1.03.</p>
     <p class="note">Both timers included data transfers. Only the OpenMP timer included device allocation, which can have a larger effect on short runs.</p>
-    <a class="ext" href="https://github.com/MAlazmii/cfd-gpu-dissertation/blob/main/data/mi210-timings.csv">Inspect all 70 timings <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+    <a class="ext" href="mi210/index.html">Inspect all 70 timings <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
    </div>
    <figure>
     <div class="chartHead"><strong>OpenMP time ÷ HIP time</strong><span>1.0× means equal time</span></div>
@@ -315,43 +343,55 @@ footer .social .cv:hover{text-decoration:none}
   </article>
   <article id="inference" class="study">
    <div>
-    <h3>What did half precision save?</h3>
-    <p>I trained a small PyTorch network to recognise handwritten digits. It classified 353 of 360 test images correctly. Half precision cut the size of the weights in half and kept every predicted class the same.</p>
-    <p class="note">On this CPU, FP32 processed more images per second at every batch size. I timed 150 runs per setting on one Arm CPU thread, including any required type conversions.</p>
-    <a class="ext" href="https://github.com/MAlazmii/inference-benchmark">Explore the benchmark <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+    <h3>Which batch fits the time limit?</h3>
+    <p>I trained a PyTorch classifier on handwritten digits. It recognised 353 of 360 test images. Larger batches let it process more images per second, but each batch took longer.</p>
+    <div id="picker" hidden><label class="budget" for="limit">Batch latency limit at p95
+      <select id="limit"><option value="0.05">0.05 ms</option><option value="0.1">0.1 ms</option><option value="0.5">0.5 ms</option><option value="1">1 ms</option><option value="2" selected>2 ms</option><option value="4">4 ms</option><option value="5">5 ms</option><option value="20">20 ms</option></select>
+    </label>
+    <output id="choice" for="limit" aria-live="polite"></output></div>
+    <p class="note">Each setting ran 150 times on one Arm CPU thread using a prepared batch. The timer included any data type conversions. Requests waiting for a batch would add more time.</p>
+    <a class="ext" href="https://github.com/MAlazmii/inference-benchmark#cpu-results">View code and raw measurements <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
    </div>
    <figure>
-    <div class="chartHead"><strong>Images per second</strong><span>CPU inference, full round trip</span></div>
-    <div class="variants" role="group" aria-label="Choose a batch size" hidden>
-     <button type="button" aria-pressed="false">Batch 1</button>
-     <button type="button" aria-pressed="false">Batch 8</button>
-     <button type="button" aria-pressed="false">Batch 32</button>
-     <button type="button" aria-pressed="true">Batch 128</button>
-    </div>
-    <div class="bars" hidden>
-     <div class="bar"><span>FP32</span><div class="barTrack"><i></i></div><output></output></div>
-     <div class="bar"><span>FP16</span><div class="barTrack"><i></i></div><output></output></div>
-    </div>
-    <div class="stats" id="latency" aria-live="polite"></div>
-    <details><summary>View inference data</summary>
-     <table id="speeds">
-      <caption>Throughput in images per second and median batch latency in milliseconds. The model uses the scikit-learn Digits dataset.</caption>
-      <thead><tr><th scope="col">Batch</th><th scope="col">FP32 img/s</th><th scope="col">FP16 img/s</th><th scope="col">FP32 ms</th><th scope="col">FP16 ms</th></tr></thead>
-      <tbody>
-      <tr><th scope="row">1</th><td>17,676</td><td>5,568</td><td>0.056</td><td>0.141</td></tr>
-      <tr><th scope="row">8</th><td>20,883</td><td>7,612</td><td>0.291</td><td>0.877</td></tr>
-      <tr><th scope="row">32</th><td>31,584</td><td>9,551</td><td>0.795</td><td>3.287</td></tr>
-      <tr><th scope="row">128</th><td>38,768</td><td>9,010</td><td>3.144</td><td>13.304</td></tr>
-      </tbody>
-     </table>
-    </details>
+    <table id="speeds">
+     <caption>CPU throughput and time per batch, including the return to FP32. The bars show images per second on a common scale.</caption>
+     <thead><tr><th scope="col">Batch</th><th scope="col">Type</th><th scope="col">Images/s</th><th scope="col">p50 (ms)</th><th scope="col">p95 (ms)</th></tr></thead>
+     <tbody>
+      <tr data-p95="0.0595" data-rate="17676.36"><th scope="row">1</th><td>FP32</td><td>17,676</td><td>0.056</td><td>0.060</td></tr>
+      <tr data-p95="0.305981" data-rate="5567.65"><th scope="row">1</th><td>FP16</td><td>5,568</td><td>0.141</td><td>0.306</td></tr>
+      <tr data-p95="0.835614" data-rate="20883.14"><th scope="row">8</th><td>FP32</td><td>20,883</td><td>0.291</td><td>0.836</td></tr>
+      <tr data-p95="1.461066" data-rate="7611.8"><th scope="row">8</th><td>FP16</td><td>7,612</td><td>0.877</td><td>1.461</td></tr>
+      <tr data-p95="1.77799" data-rate="31583.78"><th scope="row">32</th><td>FP32</td><td>31,584</td><td>0.795</td><td>1.778</td></tr>
+      <tr data-p95="3.775844" data-rate="9551.39"><th scope="row">32</th><td>FP16</td><td>9,551</td><td>3.287</td><td>3.776</td></tr>
+      <tr data-p95="4.584092" data-rate="38768.43"><th scope="row">128</th><td>FP32</td><td>38,768</td><td>3.144</td><td>4.584</td></tr>
+      <tr data-p95="19.315279" data-rate="9010.22"><th scope="row">128</th><td>FP16</td><td>9,010</td><td>13.304</td><td>19.315</td></tr>
+     </tbody>
+    </table>
+    <p>The median is p50. At p95, about 95% of timed batches finished within the time shown. The limit is illustrative. The highlight marks the highest throughput within budget.</p>
    </figure>
   </article>
+  <aside id="queue" hidden>
+   <h3>What if requests arrive one by one?</h3>
+   <p>In a separate run with changing inputs, batch 32 took 0.831 ms at p95 on the CPU. When I simulated 10,000 arrivals per second, the wait for a full batch pushed p95 response time to 3.906 ms. Batch 8 came in at 1.245 ms.</p>
+   <a class="ext" href="https://github.com/MAlazmii/inference-benchmark/blob/main/STREAM.md">Explore the queue simulation <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+  </aside>
  </div>
 </section>
 <section id="projects" class="wrap block" aria-labelledby="projects-heading">
  <h2 id="projects-heading">Selected projects</h2>
  <div class="worklist">
+  <article class="entry">
+   <svg class="art" viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="#1748be" stroke-width="2" d="M6 55h53M11 55V34m15 21V18m15 37V26m14 29V10"/><g fill="#078376"><circle cx="11" cy="34" r="4"/><circle cx="26" cy="18" r="4"/><circle cx="41" cy="26" r="4"/><circle cx="55" cy="10" r="4"/></g></svg>
+   <div><h3>Timeline Explorer</h3><p class="lang">Python, Streamlit, pytest</p></div>
+   <p class="brief">I led a six-person team building a research search tool, developed the timeline viewer and wrote 17 tests. This independent browser demo uses fictional papers to show how a reader gets from a report to its chart.</p>
+   <a class="ext" href="timeline-explorer/index.html">Try the demo <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+  </article>
+  <article class="entry">
+   <svg class="art" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#1748be" stroke-width="1.8"><rect x="6" y="13" width="52" height="38" rx="3"/><path d="M32 13v38M6 22h8v20H6m52-20h-8v20h8"/><circle cx="32" cy="32" r="8" stroke="#078376"/></svg>
+   <div><h3>Predicting football results</h3><p class="lang">Python, scikit-learn</p></div>
+   <p class="brief">On 1,786 matches from the 2020 season, a random forest raised accuracy from 40.15% to 49.10%. It missed every draw. I looked at what the accuracy figure hid.</p>
+   <a class="ext" href="football/index.html">See the errors <svg class="ico" aria-hidden="true"><use href="#external"/></svg></a>
+  </article>
   <article class="entry">
    <svg class="art" aria-hidden="true" viewBox="0 0 64 64"><g fill="none" stroke="#155db0" stroke-width="1.5"><path d="M6 37Q19 50 31 23T58 25M6 30Q19 43 31 16T58 18M6 44Q19 57 31 30T58 32M6 51Q19 64 31 37T58 39"/><path d="M12 32V53M21 28V49M30 18V39M39 7V28M48 7V28M57 16V37" stroke="#087871"/></g></svg>
    <div><h3>GPU fluid simulation</h3><p class="lang">C++, HIP, OpenMP</p></div>
@@ -468,29 +508,50 @@ chart.addEventListener('click',e=>{
  const near=pairs.map(d=>Math.abs((d.side-1152)/17280-x));
  slider.value=near.indexOf(Math.min(...near));drawRatio();
 });
-const batches=all('.variants button'), measures=all('#speeds tbody tr').map(r=>Array.from(r.cells,c=>c.textContent));
-function showBatch(n){
- batches.forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)));
- const [size,fp32,fp16,m32,m16]=measures[n];
- all('.bar').forEach((bar,i)=>{
-  const throughput=i?fp16:fp32;
-  bar.querySelector('i').style.setProperty('--w',Number(throughput.replaceAll(',',''))/400+'%');
-  bar.querySelector('output').textContent=throughput;
- });
- $('#latency').innerHTML='<span>Batch '+size+' median latency</span><span>FP32 <strong>'+m32+' ms</strong></span><span>FP16 <strong>'+m16+' ms</strong></span>';
+const timings=all('#speeds tbody tr'), limit=$('#limit');
+function chooseBatch(){
+ const feasible=timings.filter(row=>Number(row.dataset.p95)<=Number(limit.value));
+ const best=feasible.sort((a,b)=>b.dataset.rate-a.dataset.rate)[0];
+ timings.forEach(row=>row.classList.toggle('pick',row===best));
+ const choice=$('#choice');
+ if(!best){
+  choice.textContent='No measured batch met this limit. The lowest p95 was 0.060 ms.';
+  return;
+ }
+ const [size,type,rate,,p95]=Array.from(best.cells,c=>c.textContent);
+ choice.textContent='Batch '+size+' in '+type+' was fastest within the limit. It processed '+rate+' images/s at '+p95+' ms p95.';
 }
-batches.forEach((b,i)=>b.addEventListener('click',()=>showBatch(i)));
+const maxRate=Math.max(...timings.map(r=>Number(r.dataset.rate)));
+timings.forEach(row=>row.style.setProperty('--len',100*row.dataset.rate/maxRate+'%'));
+limit.addEventListener('change',chooseBatch);
+$('#picker').hidden=false;
+chooseBatch();
 const toggles=all('.switch button');
-function study(n){
- toggles.forEach((button,i)=>{
-  button.setAttribute('aria-pressed',String(i===n));
-  document.getElementById(button.getAttribute('aria-controls')).hidden=i!==n;
+function study(id){
+ toggles.forEach(button=>{
+  const target=button.getAttribute('aria-controls');
+  button.setAttribute('aria-pressed',String(target===id));
+  document.getElementById(target).hidden=target!==id;
  });
- if(n===0) drawRatio();
+ $('#queue').hidden=id!=='inference';
+ if(id==='fluid') drawRatio();
 }
-toggles.forEach((button,i)=>button.addEventListener('click',()=>study(i)));
-all('.switch,.range,.variants,.bars').forEach(el=>el.hidden=false);
-showBatch(3);study(0);
+toggles.forEach(button=>button.addEventListener('click',()=>{
+ const id=button.getAttribute('aria-controls');
+ study(id);
+ history.replaceState(null,'','#'+id);
+}));
+function fromHash(){
+ const id=location.hash.slice(1);
+ if(['fluid','inference'].includes(id)){
+  study(id);
+  $('#results').scrollIntoView();
+ }
+}
+all('.switch,.range').forEach(el=>el.hidden=false);
+study(location.hash==='#fluid'?'fluid':'inference');
+window.addEventListener('hashchange',fromHash);
+window.addEventListener('load',fromHash);
 window.addEventListener('resize',()=>{if(!$('#fluid').hidden)drawRatio()});
 
 // Four analytical modes of u_tt = u_xx + u_yy, unit square, fixed boundaries.
