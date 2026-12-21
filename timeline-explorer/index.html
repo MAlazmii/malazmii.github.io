@@ -68,6 +68,12 @@ input:focus-visible { outline: none }
 .summary .primary { color: var(--ink); background: var(--mint); flex: none }
 .summary .primary:hover { background: white }
 .summary .primary:focus-visible { outline-color: var(--coral) }
+#year-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; padding: 1.25rem 0; border-bottom: 1px solid var(--rule) }
+#year-filters strong { font-size: .95rem; margin-right: .35rem }
+#year-filters button { min-height: 44px; padding: .45rem .85rem; border: 1px solid #9fafc7; border-radius: .55rem; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums }
+#year-filters button:hover { background: #eaf0fc; border-color: var(--blue) }
+#year-filters button[aria-pressed="true"] { color: white; background: var(--blue); border-color: var(--blue) }
+@media (max-width: 500px) { #year-filters strong { flex-basis: 100% } }
 #timeline { padding: 1.8rem 0 1.55rem; border-bottom: 1px solid var(--rule) }
 #timeline p, .count { font-size: .94rem }
 #timeline p { margin-top: .6rem }
@@ -142,7 +148,7 @@ footer { padding: 1.75rem 0; border-top: 1px solid var(--rule); font-size: .94re
   <section class="search" aria-labelledby="title">
     <div>
       <h1 id="title">Timeline Explorer</h1>
-      <p class="intro">Search 20 fictional research papers, generate a report and open the timeline to see what appeared each year.</p>
+      <p class="intro">Search 20 fictional research papers. Generate a report, then choose a year or open the timeline to compare counts.</p>
       <form id="search" role="search">
         <label for="topic">Search by topic, title or year</label>
         <div class="field">
@@ -203,6 +209,7 @@ footer { padding: 1.75rem 0; border-top: 1px solid var(--rule); font-size: .94re
         <span>Open timeline</span>
       </button>
     </div>
+    <div id="year-filters" role="group" aria-label="Filter papers by year"></div>
     <section id="timeline" hidden aria-labelledby="chart-title">
       <h3 id="chart-title" tabindex="-1">Papers by publication year</h3>
       <p id="guide">Choose a year to filter the paper list. Choose it again to see every match.</p>
@@ -226,8 +233,8 @@ footer { padding: 1.75rem 0; border-top: 1px solid var(--rule); font-size: .94re
     <div>
       <p><b>My role.</b> I led a team of six, built the Streamlit viewer, connected it to our command-line workflow and wrote 17 test cases.</p>
       <p><b>What we observed.</b> All four participants in the original study completed the search and report task. Two were unsure how to open the chart.</p>
-      <p><b>What changed.</b> This independent browser demo puts the chart button beside the report heading. Each year links directly to the papers behind its count.</p>
-      <p><b>Next test.</b> Can a new reader use the timeline to isolate the GPU papers from 2024 without a hint? This version still needs a human retest.</p>
+      <p><b>What changed.</b> I put the chart button beside the report heading and made the year counts clickable. Readers can now narrow the list without opening the chart.</p>
+      <p><b>Next test.</b> Can a new reader isolate one year of results without a hint? I will check which route they use and where they hesitate.</p>
     </div>
   </section>
 </main>
@@ -290,8 +297,8 @@ function preview() {
 }
 function showPapers(year) {
   selectedYear = year;
-  for (const button of bars.children) {
-    button.setAttribute('aria-pressed', String(Number(button.value) === year));
+  for (const button of document.querySelectorAll('#bars button, #year-filters button')) {
+    button.setAttribute('aria-pressed', String(button.value === String(year ?? '')));
   }
   const visible = year === null ? matches : matches.filter(p => p.year === year);
   byId('papers-title').textContent = amount(visible.length) + (year === null ? ' in this report' : ' in ' + year);
@@ -306,7 +313,6 @@ function setOpen(open) {
   timeline.hidden = !open;
   toggle.setAttribute('aria-expanded', String(open));
   toggle.querySelector('span').textContent = open ? 'Close timeline' : 'Open timeline';
-  if (!open) showPapers(null);
 }
 function focusHeading(node, anchor = node) {
   node.focus({preventScroll:true});
@@ -341,7 +347,20 @@ function generate(event) {
     button.addEventListener('click', () => showPapers(selectedYear === year ? null : year));
     return button;
   }));
+  const filters = byId('year-filters');
+  filters.hidden = active.length < 2;
+  filters.replaceChildren(element('strong', 'Filter by year'), ...[null, ...active].map(year => {
+    const count = year === null ? matches.length : counts[years.indexOf(year)];
+    const label = year === null ? 'All years' : String(year);
+    const button = element('button', label + ' (' + count + ')');
+    button.type = 'button';
+    button.value = year ?? '';
+    button.setAttribute('aria-controls', 'entries');
+    button.addEventListener('click', () => showPapers(selectedYear === year ? null : year));
+    return button;
+  }));
   setOpen(false);
+  showPapers(null);
   report.hidden = false;
   focusHeading(byId('report-title'));
 }
@@ -360,7 +379,7 @@ toggle.addEventListener('click', () => {
   if (!timeline.hidden) focusHeading(byId('chart-title'), byId('report-title'));
 });
 byId('clear-year').addEventListener('click', () => {
-  const previous = bars.querySelector('[aria-pressed="true"]');
+  const previous = (timeline.hidden ? byId('year-filters') : bars).querySelector('[aria-pressed="true"]');
   showPapers(null);
   previous.focus();
 });

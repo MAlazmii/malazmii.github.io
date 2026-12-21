@@ -22,6 +22,7 @@
 <p>Macro F1 gives each outcome equal weight. Missing every draw pulled that score down to 0.360 for the forest. Log loss measures the quality of the probabilities, with lower scores indicating a better fit. The two trained models finished just six correct predictions apart.</p>
 <h2>What was known before kickoff?</h2>
 <p>I rebuilt 25 inputs from earlier fixtures, including goals, points and rest days. I checked 234,060 team history entries against the fixture file. The shortest gap between current and previous kickoffs was 41.5 hours.</p>
+<p>The 2020 season file contained 1,826 matches. In 40 of them, at least one team had fewer than ten previous matches on record. That left 1,786 matches for evaluation.</p>
 <p>I selected settings on the 2017, 2018 and 2019 seasons using only earlier seasons for training in each round. I then fitted the models on 9,917 matches and evaluated them one match at a time from August 2020 to May 2021. Each fixture could use earlier results from that season.</p>
 <p>This comparison is retrospective. I had already explored the 2020 season before designing this analysis. A follow-up would select a decision rule on earlier seasons and check its effect on draw recall and precision using fresh matches.</p>
 <p><a href="metrics.json">Aggregate results</a> · <a href="https://github.com/MAlazmii/malazmii.github.io/tree/main/football">Evaluation code and tests</a></p>
@@ -38,8 +39,8 @@ function update(){
   cell.textContent=count;
   cell.className=i===j?(count?'good':'zero'):'';
  }));
- const [away,,home]=matrix[1];
- document.querySelector('#insight').textContent='Of 456 draws, the model called '+home+' home wins and '+away+' away wins.';
+ const [away,draw,home]=matrix[1];
+ document.querySelector('#insight').textContent='Of '+(away+draw+home)+' draws, the model called '+home+' home wins and '+away+' away wins.';
 }
 model.addEventListener('change',update);
 update();
